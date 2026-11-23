@@ -1,0 +1,92 @@
+{
+  "experiment_id": "Experiment_3",
+  "title": "KNN & SVM (RBF Kernel) + Hydrological Feature Engineering + RobustScaler",
+  "task_type": "Classification",
+  "code_file": "ml-service/experiments/Experiment_3_KNN_and_SVM_RBF/run_experiment.py",
+  "model_file": "ml-service/experiments/Experiment_3_KNN_and_SVM_RBF/model_svm_rbf.joblib",
+  "algorithm": "SVC(kernel='rbf')",
+  "preprocessing": "Common (Sanitizer + Imputer + Winsorizer + 6 Hydrological Features) + RobustScaler",
+  "hyperparameters": {
+    "C": 5.0,
+    "kernel": "rbf",
+    "gamma": "scale",
+    "class_weight": null
+  },
+  "sub_models": {
+    "knn": {
+      "hyperparameters": {
+        "n_neighbors": 15,
+        "weights": "uniform"
+      },
+      "metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.9358,
+        "precision": 0.8966,
+        "recall": 0.6771,
+        "f1_score": 0.7715,
+        "roc_auc": 0.9697,
+        "pr_auc": 0.8956,
+        "confusion_matrix": [
+          [
+            993,
+            15
+          ],
+          [
+            62,
+            130
+          ]
+        ],
+        "cv_5fold_f1": 0.7856
+      }
+    },
+    "svm_rbf": {
+      "hyperparameters": {
+        "C": 5.0,
+        "kernel": "rbf",
+        "gamma": "scale",
+        "class_weight": null
+      },
+      "metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.9508,
+        "precision": 0.8757,
+        "recall": 0.8073,
+        "f1_score": 0.8401,
+        "roc_auc": 0.9808,
+        "pr_auc": 0.9246,
+        "confusion_matrix": [
+          [
+            986,
+            22
+          ],
+          [
+            37,
+            155
+          ]
+        ],
+        "cv_5fold_f1": 0.8535
+      }
+    }
+  },
+  "metrics": {
+    "threshold": 0.5,
+    "accuracy": 0.9508,
+    "precision": 0.8757,
+    "recall": 0.8073,
+    "f1_score": 0.8401,
+    "roc_auc": 0.9808,
+    "pr_auc": 0.9246,
+    "confusion_matrix": [
+      [
+        986,
+        22
+      ],
+      [
+        37,
+        155
+      ]
+    ],
+    "cv_5fold_f1": 0.8535
+  },
+  "comment": "Thêm 6 đặc trưng thủy văn + RobustScaler giúp SVM-RBF đạt F1=0.8401 (vượt KNN F1=0.7715). Nhược điểm: SVM không cung cấp trực tiếp Feature Importance cho cán bộ khí tượng và thời gian huấn luyện chậm hơn khi dữ liệu tăng lớn. Tiếp tục thử nghiệm nhóm Cây quyết định & Random Forest + K-Means ở Experiment 4."
+}

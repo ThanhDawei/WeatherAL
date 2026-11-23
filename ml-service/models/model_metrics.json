@@ -1,0 +1,475 @@
+{
+  "dataset_rows": 6000,
+  "raw_rows_before_dedup": 6090,
+  "train_rows": 4800,
+  "test_rows": 1200,
+  "positive_rate": 0.1596,
+  "features": [
+    "rainfall_mm_h",
+    "rainfall_3h_cum_mm",
+    "water_level_ratio",
+    "soil_moisture_pct",
+    "humidity_pct",
+    "temperature_c",
+    "wind_speed_kmh",
+    "pressure_hpa",
+    "monsoon_intensity",
+    "topography_drainage",
+    "river_management",
+    "deforestation_score",
+    "urbanization_score",
+    "siltation_score",
+    "rain_intensity_ratio",
+    "hydro_stress_index",
+    "water_overflow_margin",
+    "pressure_drop_hpa",
+    "drainage_deficit",
+    "env_vulnerability",
+    "risk_cluster_id",
+    "cluster_flood_prior"
+  ],
+  "models": {
+    "xgboost": {
+      "threshold": 0.38,
+      "accuracy": 0.9558,
+      "precision": 0.8564,
+      "recall": 0.8698,
+      "f1_score": 0.863,
+      "roc_auc": 0.9855,
+      "pr_auc": 0.937,
+      "confusion_matrix": [
+        [
+          980,
+          28
+        ],
+        [
+          25,
+          167
+        ]
+      ],
+      "cv_5fold_f1": 0.8648,
+      "oof_optimized_f1": 0.8651,
+      "feature_importances": {
+        "risk_cluster_id": 0.46074,
+        "cluster_flood_prior": 0.39606,
+        "drainage_deficit": 0.02859,
+        "rainfall_mm_h": 0.01435,
+        "water_overflow_margin": 0.0099,
+        "hydro_stress_index": 0.00987,
+        "soil_moisture_pct": 0.00952,
+        "env_vulnerability": 0.00921,
+        "topography_drainage": 0.00786,
+        "water_level_ratio": 0.00732,
+        "rainfall_3h_cum_mm": 0.0072,
+        "pressure_drop_hpa": 0.00607,
+        "wind_speed_kmh": 0.00434,
+        "humidity_pct": 0.00414,
+        "siltation_score": 0.00376,
+        "rain_intensity_ratio": 0.00376,
+        "pressure_hpa": 0.00345,
+        "deforestation_score": 0.00338,
+        "urbanization_score": 0.00299,
+        "monsoon_intensity": 0.00287,
+        "temperature_c": 0.00254,
+        "river_management": 0.00208
+      }
+    },
+    "random_forest": {
+      "threshold": 0.5,
+      "accuracy": 0.945,
+      "precision": 0.8316,
+      "recall": 0.8229,
+      "f1_score": 0.8272,
+      "roc_auc": 0.9821,
+      "pr_auc": 0.9244,
+      "confusion_matrix": [
+        [
+          976,
+          32
+        ],
+        [
+          34,
+          158
+        ]
+      ],
+      "cv_5fold_f1": 0.855,
+      "feature_importances": {
+        "risk_cluster_id": 0.17113,
+        "cluster_flood_prior": 0.15548,
+        "drainage_deficit": 0.13691,
+        "rainfall_3h_cum_mm": 0.08866,
+        "rainfall_mm_h": 0.07878,
+        "hydro_stress_index": 0.06292,
+        "soil_moisture_pct": 0.06134,
+        "env_vulnerability": 0.03844,
+        "water_level_ratio": 0.03514,
+        "humidity_pct": 0.02681,
+        "water_overflow_margin": 0.02516,
+        "pressure_drop_hpa": 0.02048,
+        "wind_speed_kmh": 0.01893,
+        "pressure_hpa": 0.01748,
+        "topography_drainage": 0.01378,
+        "rain_intensity_ratio": 0.01038,
+        "temperature_c": 0.00784,
+        "river_management": 0.00757,
+        "siltation_score": 0.00657,
+        "deforestation_score": 0.0058,
+        "monsoon_intensity": 0.00575,
+        "urbanization_score": 0.00466
+      }
+    },
+    "svm_rbf": {
+      "threshold": 0.5,
+      "accuracy": 0.9508,
+      "precision": 0.8757,
+      "recall": 0.8073,
+      "f1_score": 0.8401,
+      "roc_auc": 0.9808,
+      "pr_auc": 0.9246,
+      "confusion_matrix": [
+        [
+          986,
+          22
+        ],
+        [
+          37,
+          155
+        ]
+      ],
+      "cv_5fold_f1": 0.8535
+    },
+    "logistic_regression": {
+      "threshold": 0.5,
+      "accuracy": 0.9442,
+      "precision": 0.8571,
+      "recall": 0.7812,
+      "f1_score": 0.8174,
+      "roc_auc": 0.9802,
+      "pr_auc": 0.917,
+      "confusion_matrix": [
+        [
+          983,
+          25
+        ],
+        [
+          42,
+          150
+        ]
+      ],
+      "cv_5fold_f1": 0.8275
+    },
+    "baseline_gnb": {
+      "threshold": 0.5,
+      "accuracy": 0.9183,
+      "precision": 0.7374,
+      "recall": 0.7604,
+      "f1_score": 0.7487,
+      "roc_auc": 0.953,
+      "pr_auc": 0.794,
+      "confusion_matrix": [
+        [
+          956,
+          52
+        ],
+        [
+          46,
+          146
+        ]
+      ]
+    }
+  },
+  "regression": {
+    "target": "flood_depth_m",
+    "best_model": "XGBRegressor",
+    "metrics": {
+      "mae": 0.1135,
+      "rmse": 0.2543,
+      "r2": 0.8742
+    },
+    "comparison": {
+      "ridge_baseline": {
+        "mae": 0.2943,
+        "rmse": 0.4597,
+        "r2": 0.5888
+      },
+      "random_forest_regressor": {
+        "mae": 0.1226,
+        "rmse": 0.2813,
+        "r2": 0.846
+      },
+      "xgboost_regressor": {
+        "mae": 0.1135,
+        "rmse": 0.2543,
+        "r2": 0.8742
+      }
+    }
+  },
+  "weather_classifier": {
+    "model": "RandomForestClassifier (Pipeline + Imputer)",
+    "dataset_rows": 3000,
+    "accuracy": 0.9567,
+    "classes": [
+      "Clear",
+      "Cloudy",
+      "Rain",
+      "Storm"
+    ]
+  },
+  "preprocessing_summary": {
+    "raw_rows": 6090,
+    "duplicates_removed": 90,
+    "clean_unique_rows": 6000,
+    "train_rows": 4800,
+    "test_rows": 1200,
+    "train_positive_rate": 0.1596,
+    "test_positive_rate": 0.16,
+    "raw_features_count": 14,
+    "processed_features_count": 22,
+    "processed_features": [
+      "rainfall_mm_h",
+      "rainfall_3h_cum_mm",
+      "water_level_ratio",
+      "soil_moisture_pct",
+      "humidity_pct",
+      "temperature_c",
+      "wind_speed_kmh",
+      "pressure_hpa",
+      "monsoon_intensity",
+      "topography_drainage",
+      "river_management",
+      "deforestation_score",
+      "urbanization_score",
+      "siltation_score",
+      "rain_intensity_ratio",
+      "hydro_stress_index",
+      "water_overflow_margin",
+      "pressure_drop_hpa",
+      "drainage_deficit",
+      "env_vulnerability",
+      "risk_cluster_id",
+      "cluster_flood_prior"
+    ],
+    "kmeans_cluster_flood_priors": {
+      "0": 0.0026,
+      "1": 0.0904,
+      "2": 0.5442,
+      "3": 0.8702
+    },
+    "remaining_missing_train": 0,
+    "remaining_missing_test": 0,
+    "weather_dataset": {
+      "rows": 3000,
+      "train_rows": 2400,
+      "test_rows": 600,
+      "features": [
+        "temp_c",
+        "humidity_pct",
+        "precipitation_mm",
+        "wind_speed_kmh",
+        "pressure_hpa"
+      ]
+    }
+  },
+  "experiments": [
+    {
+      "experiment_id": "Experiment_1",
+      "title": "Baseline Gaussian Naive Bayes (Raw Minimal)",
+      "task_type": "Classification",
+      "algorithm": "GaussianNB",
+      "code_file": "ml-service/experiments/Experiment_1_Baseline_GaussianNB/run_experiment.py",
+      "model_file": "ml-service/experiments/Experiment_1_Baseline_GaussianNB/model_baseline_gnb.joblib",
+      "preprocessing": "Median Imputer only (NO glitch cleaning, NO outlier winsorizer, NO scaler, NO feature engineering)",
+      "hyperparameters": {
+        "var_smoothing": 1e-09
+      },
+      "metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.9183,
+        "precision": 0.7374,
+        "recall": 0.7604,
+        "f1_score": 0.7487,
+        "roc_auc": 0.953,
+        "pr_auc": 0.794,
+        "confusion_matrix": [
+          [
+            956,
+            52
+          ],
+          [
+            46,
+            146
+          ]
+        ]
+      },
+      "comment": "Đúng như dự đoán ở Bước 2 (EDA): do giữ nguyên ngoại lai cảm biến, không chuẩn hóa và vi phạm giả định phân phối chuẩn/độc lập của Naive Bayes, chỉ số F1 & Recall ở mức thấp (Baseline xuất phát). Cần áp dụng làm sạch ngoại lai, chuẩn hóa và xử lý mất cân bằng lớp ở Experiment 2."
+    },
+    {
+      "experiment_id": "Experiment_2",
+      "title": "Logistic Regression + Tiền xử lý chuẩn & StandardScaler",
+      "task_type": "Classification",
+      "algorithm": "LogisticRegression",
+      "code_file": "ml-service/experiments/Experiment_2_LogisticRegression_Scaled/run_experiment.py",
+      "model_file": "ml-service/experiments/Experiment_2_LogisticRegression_Scaled/model_logistic_regression.joblib",
+      "preprocessing": "Common (Sanitizer + MedianImputer + QuantileWinsorizer) + Model-Specific StandardScaler",
+      "hyperparameters": {
+        "C": 0.5,
+        "class_weight": null
+      },
+      "metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.9442,
+        "precision": 0.8571,
+        "recall": 0.7812,
+        "f1_score": 0.8174,
+        "roc_auc": 0.9802,
+        "pr_auc": 0.917,
+        "confusion_matrix": [
+          [
+            983,
+            25
+          ],
+          [
+            42,
+            150
+          ]
+        ],
+        "cv_5fold_f1": 0.8275
+      },
+      "comment": "Tiền xử lý ngoại lai, chuẩn hóa StandardScaler và class_weight giúp F1 & ROC-AUC tăng vọt so với Baseline 1. Tuy nhiên Logistic Regression vẫn chỉ học siêu phẳng tuyến tính, chưa nắm bắt trọn vẹn các tương tác nhân/ngưỡng phi tuyến (mực nước tràn + bão + địa hình thoát nước). Chuyển sang mô hình phi tuyến & Feature Engineering ở Experiment 3."
+    },
+    {
+      "experiment_id": "Experiment_3",
+      "title": "KNN & SVM (RBF Kernel) + Hydrological Feature Engineering + RobustScaler",
+      "task_type": "Classification",
+      "algorithm": "SVC(kernel='rbf')",
+      "code_file": "ml-service/experiments/Experiment_3_KNN_and_SVM_RBF/run_experiment.py",
+      "model_file": "ml-service/experiments/Experiment_3_KNN_and_SVM_RBF/model_svm_rbf.joblib",
+      "preprocessing": "Common (Sanitizer + Imputer + Winsorizer + 6 Hydrological Features) + RobustScaler",
+      "hyperparameters": {
+        "C": 5.0,
+        "kernel": "rbf",
+        "gamma": "scale",
+        "class_weight": null
+      },
+      "metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.9508,
+        "precision": 0.8757,
+        "recall": 0.8073,
+        "f1_score": 0.8401,
+        "roc_auc": 0.9808,
+        "pr_auc": 0.9246,
+        "confusion_matrix": [
+          [
+            986,
+            22
+          ],
+          [
+            37,
+            155
+          ]
+        ],
+        "cv_5fold_f1": 0.8535
+      },
+      "comment": "Thêm 6 đặc trưng thủy văn + RobustScaler giúp SVM-RBF đạt F1=0.8401 (vượt KNN F1=0.7715). Nhược điểm: SVM không cung cấp trực tiếp Feature Importance cho cán bộ khí tượng và thời gian huấn luyện chậm hơn khi dữ liệu tăng lớn. Tiếp tục thử nghiệm nhóm Cây quyết định & Random Forest + K-Means ở Experiment 4."
+    },
+    {
+      "experiment_id": "Experiment_4",
+      "title": "Decision Tree (Pruning) vs Random Forest + K-Means Risk Clustering",
+      "task_type": "Classification",
+      "algorithm": "RandomForestClassifier",
+      "code_file": "ml-service/experiments/Experiment_4_DecisionTree_and_RandomForest/run_experiment.py",
+      "model_file": "ml-service/experiments/Experiment_4_DecisionTree_and_RandomForest/model_random_forest.joblib",
+      "preprocessing": "Common (Sanitizer + Imputer + Winsorizer + 6 Hydrological FE + 4-Cluster K-Means Risk Regime), NO scaling required",
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_depth": 12,
+        "min_samples_leaf": 3,
+        "class_weight": "balanced_subsample"
+      },
+      "metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.945,
+        "precision": 0.8316,
+        "recall": 0.8229,
+        "f1_score": 0.8272,
+        "roc_auc": 0.9821,
+        "pr_auc": 0.9244,
+        "confusion_matrix": [
+          [
+            976,
+            32
+          ],
+          [
+            34,
+            158
+          ]
+        ],
+        "cv_5fold_f1": 0.855
+      },
+      "comment": "Cây đơn không cắt tỉa bị overfitting rõ rệt (Train F1=1.0 nhưng Test F1=0.7688). Cắt tỉa (Pruned DT) nâng Test F1 lên 0.787, và Random Forest kết hợp K-Means Risk Cluster nâng tiếp lên F1=0.8272 (AUC=0.9821) đồng thời cung cấp Feature Importance rõ ràng. Bước tiếp theo (Experiment 5): dùng Gradient Boosting (XGBoost) + tối ưu ngưỡng xác suất trên Out-of-Fold CV."
+    },
+    {
+      "experiment_id": "Experiment_5",
+      "title": "XGBoost Tuned + Full Feature Engineering + K-Means + OOF Threshold Tuning",
+      "task_type": "Classification",
+      "algorithm": "XGBClassifier",
+      "code_file": "ml-service/experiments/Experiment_5_XGBoost_Tuned_Threshold/run_experiment.py",
+      "model_file": "ml-service/experiments/Experiment_5_XGBoost_Tuned_Threshold/model_xgboost_tuned.joblib",
+      "preprocessing": "Common (Sanitizer + Imputer + Winsorizer + 6 Hydrological FE + 4-Cluster K-Means Risk Regime)",
+      "hyperparameters": {
+        "n_estimators": 160,
+        "max_depth": 4,
+        "learning_rate": 0.06,
+        "subsample": 0.85,
+        "colsample_bytree": 0.85,
+        "scale_pos_weight": 1.0,
+        "reg_lambda": 1.5,
+        "optimized_threshold_oof": 0.38
+      },
+      "metrics": {
+        "threshold": 0.38,
+        "accuracy": 0.9558,
+        "precision": 0.8564,
+        "recall": 0.8698,
+        "f1_score": 0.863,
+        "roc_auc": 0.9855,
+        "pr_auc": 0.937,
+        "confusion_matrix": [
+          [
+            980,
+            28
+          ],
+          [
+            25,
+            167
+          ]
+        ],
+        "cv_5fold_f1": 0.8648,
+        "oof_optimized_f1": 0.8651
+      },
+      "comment": "XGBoost kết hợp đầy đủ Feature Engineering thủy văn, K-Means Risk Cluster và tối ưu ngưỡng trên Out-of-Fold CV (tau=0.38) đạt kết quả tốt nhất trong toàn bộ các thử nghiệm phân loại: F1=0.863, Recall=0.8698, ROC-AUC=0.9855. Được chọn đóng gói làm mô hình chính (Production Flood Classifier) cho FastAPI."
+    },
+    {
+      "experiment_id": "Experiment_6",
+      "title": "Regression — Dự đoán Độ sâu Ngập (flood_depth_m): Ridge vs RF vs XGBoost",
+      "task_type": "Regression",
+      "algorithm": "XGBRegressor",
+      "code_file": "ml-service/experiments/Experiment_6_Regression_FloodSeverity/run_experiment.py",
+      "model_file": "ml-service/experiments/Experiment_6_Regression_FloodSeverity/model_severity_regressor.joblib",
+      "preprocessing": "Common (Sanitizer + Imputer + Winsorizer + 6 Hydrological FE + 4-Cluster K-Means Risk Regime)",
+      "hyperparameters": {
+        "n_estimators": 220,
+        "max_depth": 5,
+        "learning_rate": 0.05,
+        "reg_lambda": 2.0
+      },
+      "metrics": {
+        "mae": 0.1135,
+        "rmse": 0.2543,
+        "r2": 0.8742
+      },
+      "comment": "Ở bài toán Hồi quy dự đoán độ sâu ngập (m), Ridge tuyến tính chỉ đạt R²=0.5888 (RMSE=0.4597m). RandomForestRegressor cải thiện lên R²=0.846 (RMSE=0.2813m) và XGBRegressor đạt R²=0.8742 (RMSE=0.2543m, MAE=0.1135m). Được đóng gói vào Endpoint /predict/severity và tích hợp vào chuỗi suy luận đa tầng /predict/disaster-assessment."
+    }
+  ]
+}

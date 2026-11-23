@@ -1,0 +1,532 @@
+{
+  "raw_file": "D:\\Project Course\\WeatherAL\\ml-service\\data\\raw\\flood_raw.csv",
+  "rows": 6090,
+  "columns": 16,
+  "duplicate_rows": 90,
+  "class_distribution": {
+    "no_flood": 5114,
+    "flood": 976,
+    "positive_rate": 0.1603
+  },
+  "missing_audit": {
+    "rainfall_mm_h": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "rainfall_3h_cum_mm": {
+      "count": 172,
+      "pct": 2.82
+    },
+    "water_level_ratio": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "soil_moisture_pct": {
+      "count": 320,
+      "pct": 5.25
+    },
+    "humidity_pct": {
+      "count": 208,
+      "pct": 3.42
+    },
+    "temperature_c": {
+      "count": 149,
+      "pct": 2.45
+    },
+    "wind_speed_kmh": {
+      "count": 242,
+      "pct": 3.97
+    },
+    "pressure_hpa": {
+      "count": 274,
+      "pct": 4.5
+    },
+    "monsoon_intensity": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "topography_drainage": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "river_management": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "deforestation_score": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "urbanization_score": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "siltation_score": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "flood_occurred": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "flood_depth_m": {
+      "count": 0,
+      "pct": 0.0
+    }
+  },
+  "physical_anomaly_audit": {
+    "rainfall_mm_h": {
+      "bounds": [
+        0.0,
+        250.0
+      ],
+      "out_of_range_count": 57,
+      "pct": 0.94
+    },
+    "rainfall_3h_cum_mm": {
+      "bounds": [
+        0.0,
+        450.0
+      ],
+      "out_of_range_count": 0,
+      "pct": 0.0
+    },
+    "water_level_ratio": {
+      "bounds": [
+        0.0,
+        2.2
+      ],
+      "out_of_range_count": 0,
+      "pct": 0.0
+    },
+    "soil_moisture_pct": {
+      "bounds": [
+        0.0,
+        100.0
+      ],
+      "out_of_range_count": 0,
+      "pct": 0.0
+    },
+    "humidity_pct": {
+      "bounds": [
+        0.0,
+        100.0
+      ],
+      "out_of_range_count": 26,
+      "pct": 0.43
+    },
+    "temperature_c": {
+      "bounds": [
+        0.0,
+        50.0
+      ],
+      "out_of_range_count": 0,
+      "pct": 0.0
+    },
+    "wind_speed_kmh": {
+      "bounds": [
+        0.0,
+        220.0
+      ],
+      "out_of_range_count": 26,
+      "pct": 0.43
+    },
+    "pressure_hpa": {
+      "bounds": [
+        880.0,
+        1050.0
+      ],
+      "out_of_range_count": 26,
+      "pct": 0.43
+    }
+  },
+  "univariate": {
+    "rainfall_mm_h": {
+      "count": 6090,
+      "mean": 22.384,
+      "std": 37.548,
+      "min": -24.41,
+      "q1": 8.13,
+      "median": 16.025,
+      "q3": 27.745,
+      "max": 648.61,
+      "iqr_outliers": 286,
+      "iqr_outlier_pct": 4.7,
+      "zscore_outliers": 28,
+      "skewness": 10.975,
+      "kurtosis": 148.865,
+      "normaltest_p": 0.0
+    },
+    "rainfall_3h_cum_mm": {
+      "count": 5918,
+      "mean": 56.725,
+      "std": 42.731,
+      "min": 0.86,
+      "q1": 26.75,
+      "median": 45.345,
+      "q3": 73.737,
+      "max": 380.0,
+      "iqr_outliers": 288,
+      "iqr_outlier_pct": 4.87,
+      "zscore_outliers": 97,
+      "skewness": 1.822,
+      "kurtosis": 5.223,
+      "normaltest_p": 0.0
+    },
+    "water_level_ratio": {
+      "count": 6090,
+      "mean": 0.533,
+      "std": 0.252,
+      "min": 0.08,
+      "q1": 0.34,
+      "median": 0.515,
+      "q3": 0.713,
+      "max": 1.326,
+      "iqr_outliers": 3,
+      "iqr_outlier_pct": 0.05,
+      "zscore_outliers": 2,
+      "skewness": 0.307,
+      "kurtosis": -0.528,
+      "normaltest_p": 8.392e-50
+    },
+    "soil_moisture_pct": {
+      "count": 5770,
+      "mean": 55.435,
+      "std": 17.458,
+      "min": 12.0,
+      "q1": 43.023,
+      "median": 53.3,
+      "q3": 65.31,
+      "max": 99.5,
+      "iqr_outliers": 179,
+      "iqr_outlier_pct": 3.1,
+      "zscore_outliers": 0,
+      "skewness": 0.557,
+      "kurtosis": 0.075,
+      "normaltest_p": 6.491e-58
+    },
+    "humidity_pct": {
+      "count": 5882,
+      "mean": 69.652,
+      "std": 11.687,
+      "min": 34.32,
+      "q1": 61.78,
+      "median": 68.49,
+      "q3": 76.108,
+      "max": 143.55,
+      "iqr_outliers": 142,
+      "iqr_outlier_pct": 2.41,
+      "zscore_outliers": 27,
+      "skewness": 0.787,
+      "kurtosis": 1.973,
+      "normaltest_p": 6.97e-164
+    },
+    "temperature_c": {
+      "count": 5941,
+      "mean": 25.965,
+      "std": 3.964,
+      "min": 10.0,
+      "q1": 23.33,
+      "median": 26.01,
+      "q3": 28.68,
+      "max": 39.12,
+      "iqr_outliers": 43,
+      "iqr_outlier_pct": 0.72,
+      "zscore_outliers": 19,
+      "skewness": -0.079,
+      "kurtosis": 0.051,
+      "normaltest_p": 0.03197
+    },
+    "wind_speed_kmh": {
+      "count": 5848,
+      "mean": 25.358,
+      "std": 24.193,
+      "min": 7.71,
+      "q1": 16.218,
+      "median": 21.815,
+      "q3": 29.32,
+      "max": 415.92,
+      "iqr_outliers": 196,
+      "iqr_outlier_pct": 3.35,
+      "zscore_outliers": 27,
+      "skewness": 11.331,
+      "kurtosis": 157.74,
+      "normaltest_p": 0.0
+    },
+    "pressure_hpa": {
+      "count": 5816,
+      "mean": 1008.692,
+      "std": 12.151,
+      "min": 790.98,
+      "q1": 1006.29,
+      "median": 1009.32,
+      "q3": 1011.973,
+      "max": 1155.12,
+      "iqr_outliers": 148,
+      "iqr_outlier_pct": 2.54,
+      "zscore_outliers": 26,
+      "skewness": -7.209,
+      "kurtosis": 191.948,
+      "normaltest_p": 0.0
+    },
+    "monsoon_intensity": {
+      "count": 6090,
+      "mean": 5.547,
+      "std": 2.886,
+      "min": 1.0,
+      "q1": 3.0,
+      "median": 6.0,
+      "q3": 8.0,
+      "max": 10.0,
+      "iqr_outliers": 0,
+      "iqr_outlier_pct": 0.0,
+      "zscore_outliers": 0,
+      "skewness": -0.031,
+      "kurtosis": -1.219,
+      "normaltest_p": 0.0
+    },
+    "topography_drainage": {
+      "count": 6090,
+      "mean": 5.498,
+      "std": 2.869,
+      "min": 1.0,
+      "q1": 3.0,
+      "median": 5.5,
+      "q3": 8.0,
+      "max": 10.0,
+      "iqr_outliers": 0,
+      "iqr_outlier_pct": 0.0,
+      "zscore_outliers": 0,
+      "skewness": 0.005,
+      "kurtosis": -1.214,
+      "normaltest_p": 0.0
+    },
+    "river_management": {
+      "count": 6090,
+      "mean": 5.54,
+      "std": 2.886,
+      "min": 1.0,
+      "q1": 3.0,
+      "median": 6.0,
+      "q3": 8.0,
+      "max": 10.0,
+      "iqr_outliers": 0,
+      "iqr_outlier_pct": 0.0,
+      "zscore_outliers": 0,
+      "skewness": -0.007,
+      "kurtosis": -1.231,
+      "normaltest_p": 0.0
+    },
+    "deforestation_score": {
+      "count": 6090,
+      "mean": 5.488,
+      "std": 2.847,
+      "min": 1.0,
+      "q1": 3.0,
+      "median": 5.0,
+      "q3": 8.0,
+      "max": 10.0,
+      "iqr_outliers": 0,
+      "iqr_outlier_pct": 0.0,
+      "zscore_outliers": 0,
+      "skewness": 0.016,
+      "kurtosis": -1.217,
+      "normaltest_p": 0.0
+    },
+    "urbanization_score": {
+      "count": 6090,
+      "mean": 5.497,
+      "std": 2.88,
+      "min": 1.0,
+      "q1": 3.0,
+      "median": 5.0,
+      "q3": 8.0,
+      "max": 10.0,
+      "iqr_outliers": 0,
+      "iqr_outlier_pct": 0.0,
+      "zscore_outliers": 0,
+      "skewness": -0.001,
+      "kurtosis": -1.227,
+      "normaltest_p": 0.0
+    },
+    "siltation_score": {
+      "count": 6090,
+      "mean": 5.487,
+      "std": 2.871,
+      "min": 1.0,
+      "q1": 3.0,
+      "median": 5.0,
+      "q3": 8.0,
+      "max": 10.0,
+      "iqr_outliers": 0,
+      "iqr_outlier_pct": 0.0,
+      "zscore_outliers": 0,
+      "skewness": 0.015,
+      "kurtosis": -1.217,
+      "normaltest_p": 0.0
+    },
+    "flood_depth_m": {
+      "count": 6090,
+      "mean": 0.317,
+      "std": 0.727,
+      "min": 0.0,
+      "q1": 0.01,
+      "median": 0.026,
+      "q3": 0.056,
+      "max": 4.8,
+      "iqr_outliers": 986,
+      "iqr_outlier_pct": 16.19,
+      "zscore_outliers": 154,
+      "skewness": 2.615,
+      "kurtosis": 6.589,
+      "normaltest_p": 0.0
+    }
+  },
+  "bivariate_pearson_flood": {
+    "rainfall_mm_h": 0.2903,
+    "rainfall_3h_cum_mm": 0.6376,
+    "water_level_ratio": 0.3721,
+    "soil_moisture_pct": 0.5931,
+    "humidity_pct": 0.4641,
+    "temperature_c": -0.194,
+    "wind_speed_kmh": 0.2038,
+    "pressure_hpa": -0.1756,
+    "monsoon_intensity": 0.0583,
+    "topography_drainage": -0.1318,
+    "river_management": -0.0756,
+    "deforestation_score": 0.0414,
+    "urbanization_score": 0.0318,
+    "siltation_score": 0.0633
+  },
+  "bivariate_spearman_flood": {
+    "rainfall_mm_h": 0.4874,
+    "rainfall_3h_cum_mm": 0.5112,
+    "water_level_ratio": 0.3324,
+    "soil_moisture_pct": 0.5178,
+    "humidity_pct": 0.4295,
+    "temperature_c": -0.1813,
+    "wind_speed_kmh": 0.4058,
+    "pressure_hpa": -0.4201,
+    "monsoon_intensity": 0.0583,
+    "topography_drainage": -0.1319,
+    "river_management": -0.0755,
+    "deforestation_score": 0.0414,
+    "urbanization_score": 0.0318,
+    "siltation_score": 0.0632
+  },
+  "bivariate_pearson_depth": {
+    "rainfall_mm_h": 0.2757,
+    "rainfall_3h_cum_mm": 0.6201,
+    "water_level_ratio": 0.4467,
+    "soil_moisture_pct": 0.5733,
+    "humidity_pct": 0.439,
+    "temperature_c": -0.1777,
+    "wind_speed_kmh": 0.1953,
+    "pressure_hpa": -0.1763,
+    "monsoon_intensity": 0.0669,
+    "topography_drainage": -0.1401,
+    "river_management": -0.0708,
+    "deforestation_score": 0.0462,
+    "urbanization_score": 0.0361,
+    "siltation_score": 0.0624
+  },
+  "class_conditional_means": {
+    "rainfall_mm_h": {
+      "no_flood_mean": 17.621,
+      "flood_mean": 47.336
+    },
+    "rainfall_3h_cum_mm": {
+      "no_flood_mean": 44.804,
+      "flood_mean": 118.986
+    },
+    "water_level_ratio": {
+      "no_flood_mean": 0.492,
+      "flood_mean": 0.748
+    },
+    "soil_moisture_pct": {
+      "no_flood_mean": 50.894,
+      "flood_mean": 79.037
+    },
+    "humidity_pct": {
+      "no_flood_mean": 67.277,
+      "flood_mean": 82.033
+    },
+    "temperature_c": {
+      "no_flood_mean": 26.301,
+      "flood_mean": 24.205
+    },
+    "wind_speed_kmh": {
+      "no_flood_mean": 23.203,
+      "flood_mean": 36.64
+    },
+    "pressure_hpa": {
+      "no_flood_mean": 1009.624,
+      "flood_mean": 1003.806
+    },
+    "monsoon_intensity": {
+      "no_flood_mean": 5.474,
+      "flood_mean": 5.932
+    },
+    "topography_drainage": {
+      "no_flood_mean": 5.663,
+      "flood_mean": 4.632
+    },
+    "river_management": {
+      "no_flood_mean": 5.636,
+      "flood_mean": 5.041
+    },
+    "deforestation_score": {
+      "no_flood_mean": 5.437,
+      "flood_mean": 5.758
+    },
+    "urbanization_score": {
+      "no_flood_mean": 5.457,
+      "flood_mean": 5.707
+    },
+    "siltation_score": {
+      "no_flood_mean": 5.408,
+      "flood_mean": 5.903
+    }
+  },
+  "high_correlation_pairs": [
+    {
+      "feature_a": "rainfall_3h_cum_mm",
+      "feature_b": "soil_moisture_pct",
+      "pearson_r": 0.8043
+    },
+    {
+      "feature_a": "rainfall_3h_cum_mm",
+      "feature_b": "humidity_pct",
+      "pearson_r": 0.6457
+    },
+    {
+      "feature_a": "soil_moisture_pct",
+      "feature_b": "humidity_pct",
+      "pearson_r": 0.5999
+    }
+  ],
+  "vif": {
+    "rainfall_mm_h": 1.227,
+    "rainfall_3h_cum_mm": 3.597,
+    "water_level_ratio": 1.192,
+    "soil_moisture_pct": 3.293,
+    "humidity_pct": 1.83,
+    "temperature_c": 1.081,
+    "wind_speed_kmh": 1.105,
+    "pressure_hpa": 1.069,
+    "monsoon_intensity": 1.002,
+    "topography_drainage": 1.001,
+    "river_management": 1.002,
+    "deforestation_score": 1.003,
+    "urbanization_score": 1.004,
+    "siltation_score": 1.002
+  },
+  "scale_disparity_ratio": 540.1,
+  "non_normal_feature_count": 14,
+  "charts": [
+    "docs/eda_charts/class_imbalance.svg",
+    "docs/eda_charts/missing_values.svg",
+    "docs/eda_charts/feature_correlations.svg",
+    "docs/eda_charts/flood_depth_distribution.svg"
+  ]
+}

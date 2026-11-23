@@ -1,0 +1,38 @@
+{
+  "experiment_id": "Experiment_6",
+  "title": "Regression — Dự đoán Độ sâu Ngập (flood_depth_m): Ridge vs RF vs XGBoost",
+  "task_type": "Regression",
+  "code_file": "ml-service/experiments/Experiment_6_Regression_FloodSeverity/run_experiment.py",
+  "model_file": "ml-service/experiments/Experiment_6_Regression_FloodSeverity/model_severity_regressor.joblib",
+  "algorithm": "XGBRegressor",
+  "preprocessing": "Common (Sanitizer + Imputer + Winsorizer + 6 Hydrological FE + 4-Cluster K-Means Risk Regime)",
+  "hyperparameters": {
+    "n_estimators": 220,
+    "max_depth": 5,
+    "learning_rate": 0.05,
+    "reg_lambda": 2.0
+  },
+  "sub_models": {
+    "ridge_baseline": {
+      "mae": 0.2943,
+      "rmse": 0.4597,
+      "r2": 0.5888
+    },
+    "random_forest_regressor": {
+      "mae": 0.1226,
+      "rmse": 0.2813,
+      "r2": 0.846
+    },
+    "xgboost_regressor": {
+      "mae": 0.1135,
+      "rmse": 0.2543,
+      "r2": 0.8742
+    }
+  },
+  "metrics": {
+    "mae": 0.1135,
+    "rmse": 0.2543,
+    "r2": 0.8742
+  },
+  "comment": "Ở bài toán Hồi quy dự đoán độ sâu ngập (m), Ridge tuyến tính chỉ đạt R²=0.5888 (RMSE=0.4597m). RandomForestRegressor cải thiện lên R²=0.846 (RMSE=0.2813m) và XGBRegressor đạt R²=0.8742 (RMSE=0.2543m, MAE=0.1135m). Được đóng gói vào Endpoint /predict/severity và tích hợp vào chuỗi suy luận đa tầng /predict/disaster-assessment."
+}

@@ -1,0 +1,80 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: weatheral-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-WeatherAL_StrongPass2026!}"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - weatheral_sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -Q \"SELECT 1\" || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -Q \"SELECT 1\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  ml-service:
+    build:
+      context: ./ml-service
+      dockerfile: Dockerfile
+    container_name: weatheral-ml-service
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./ml-service/data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/src/WeatherAL.API/Dockerfile
+    container_name: weatheral-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Docker"
+      DOTNET_RUNNING_IN_CONTAINER: "true"
+      DatabaseProvider: "SqlServer"
+      ConnectionStrings__SqlServerConnection: "Server=sqlserver,1433;Database=WeatherALDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-WeatherAL_StrongPass2026!};TrustServerCertificate=True;Encrypt=False;"
+      MlService__BaseUrl: "http://ml-service:8000"
+      Jwt__Secret: "${JWT_SECRET:-WeatherAL-SuperSecret-Disaster-EarlyWarning-SigningKey-2026-Minimum32Chars!}"
+    ports:
+      - "5000:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/src/WeatherAL.Worker/Dockerfile
+    container_name: weatheral-worker
+    environment:
+      ApiSettings__BaseUrl: "http://api:8080"
+      ApiSettings__CsvReplayPath: "/app/data/weather_stations_noaa.csv"
+    volumes:
+      - ./ml-service/data:/app/data:ro
+    depends_on:
+      - api
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: weatheral-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+      - ml-service
+
+volumes:
+  weatheral_sqldata:

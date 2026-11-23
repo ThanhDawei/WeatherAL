@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="292" viewBox="0 0 700 292">
+<rect width="100%" height="100%" rx="10" fill="#0f172a"/>
+<text x="20" y="30" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold">Phan bo bien muc tieu Hoi quy: Do sau ngap uoc tinh (flood_depth_m)</text>
+<text x="185" y="65" text-anchor="end" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">0.00-0.15m (Khong ngap)</text>
+<rect x="195" y="51" width="415" height="20" rx="4" fill="#1e293b"/>
+<rect x="195" y="51" width="415.0" height="20" rx="4" fill="#10b981"/>
+<text x="618.0" y="65" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">5110.00 mau</text>
+<text x="185" y="101" text-anchor="end" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">0.15-0.50m (Ngap nhe)</text>
+<rect x="195" y="87" width="415" height="20" rx="4" fill="#1e293b"/>
+<rect x="195" y="87" width="2.0" height="20" rx="4" fill="#38bdf8"/>
+<text x="205.0" y="101" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">4.00 mau</text>
+<text x="185" y="137" text-anchor="end" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">0.50-1.00m (Trung binh)</text>
+<rect x="195" y="123" width="415" height="20" rx="4" fill="#1e293b"/>
+<rect x="195" y="123" width="6.8" height="20" rx="4" fill="#eab308"/>
+<text x="209.8" y="137" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">84.00 mau</text>
+<text x="185" y="173" text-anchor="end" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">1.00-1.50m (Sau)</text>
+<rect x="195" y="159" width="415" height="20" rx="4" fill="#1e293b"/>
+<rect x="195" y="159" width="22.1" height="20" rx="4" fill="#f97316"/>
+<text x="225.1" y="173" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">272.00 mau</text>
+<text x="185" y="209" text-anchor="end" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">1.50-2.50m (Rat sau)</text>
+<rect x="195" y="195" width="415" height="20" rx="4" fill="#1e293b"/>
+<rect x="195" y="195" width="37.8" height="20" rx="4" fill="#ef4444"/>
+<text x="240.8" y="209" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">466.00 mau</text>
+<text x="185" y="245" text-anchor="end" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">> 2.50m (Nguy hiem)</text>
+<rect x="195" y="231" width="415" height="20" rx="4" fill="#1e293b"/>
+<rect x="195" y="231" width="12.5" height="20" rx="4" fill="#a855f7"/>
+<text x="215.5" y="245" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">154.00 mau</text>
+</svg>

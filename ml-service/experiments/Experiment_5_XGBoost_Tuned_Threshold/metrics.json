@@ -1,0 +1,138 @@
+{
+  "experiment_id": "Experiment_5",
+  "title": "XGBoost Tuned + Full Feature Engineering + K-Means + OOF Threshold Tuning",
+  "task_type": "Classification",
+  "code_file": "ml-service/experiments/Experiment_5_XGBoost_Tuned_Threshold/run_experiment.py",
+  "model_file": "ml-service/experiments/Experiment_5_XGBoost_Tuned_Threshold/model_xgboost_tuned.joblib",
+  "algorithm": "XGBClassifier",
+  "preprocessing": "Common (Sanitizer + Imputer + Winsorizer + 6 Hydrological FE + 4-Cluster K-Means Risk Regime)",
+  "hyperparameters": {
+    "n_estimators": 160,
+    "max_depth": 4,
+    "learning_rate": 0.06,
+    "subsample": 0.85,
+    "colsample_bytree": 0.85,
+    "scale_pos_weight": 1.0,
+    "reg_lambda": 1.5,
+    "optimized_threshold_oof": 0.38
+  },
+  "tuning_trials": [
+    {
+      "hyperparameters": {
+        "n_estimators": 160,
+        "max_depth": 4,
+        "learning_rate": 0.06,
+        "subsample": 0.85,
+        "colsample_bytree": 0.85,
+        "scale_pos_weight": 1.0,
+        "reg_lambda": 1.5
+      },
+      "cv_f1": 0.8648,
+      "cv_roc_auc": 0.9896
+    },
+    {
+      "hyperparameters": {
+        "n_estimators": 220,
+        "max_depth": 4,
+        "learning_rate": 0.05,
+        "subsample": 0.85,
+        "colsample_bytree": 0.8,
+        "scale_pos_weight": 3.69,
+        "reg_lambda": 2.0
+      },
+      "cv_f1": 0.8573,
+      "cv_roc_auc": 0.9896
+    },
+    {
+      "hyperparameters": {
+        "n_estimators": 240,
+        "max_depth": 5,
+        "learning_rate": 0.045,
+        "subsample": 0.85,
+        "colsample_bytree": 0.85,
+        "scale_pos_weight": 5.27,
+        "reg_lambda": 2.0
+      },
+      "cv_f1": 0.8647,
+      "cv_roc_auc": 0.9895
+    },
+    {
+      "hyperparameters": {
+        "n_estimators": 280,
+        "max_depth": 3,
+        "learning_rate": 0.05,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "scale_pos_weight": 4.48,
+        "reg_lambda": 3.0
+      },
+      "cv_f1": 0.8599,
+      "cv_roc_auc": 0.9897
+    }
+  ],
+  "metrics_at_default_0_50": {
+    "threshold": 0.5,
+    "accuracy": 0.9533,
+    "precision": 0.8736,
+    "recall": 0.8281,
+    "f1_score": 0.8503,
+    "roc_auc": 0.9855,
+    "pr_auc": 0.937,
+    "confusion_matrix": [
+      [
+        985,
+        23
+      ],
+      [
+        33,
+        159
+      ]
+    ]
+  },
+  "metrics": {
+    "threshold": 0.38,
+    "accuracy": 0.9558,
+    "precision": 0.8564,
+    "recall": 0.8698,
+    "f1_score": 0.863,
+    "roc_auc": 0.9855,
+    "pr_auc": 0.937,
+    "confusion_matrix": [
+      [
+        980,
+        28
+      ],
+      [
+        25,
+        167
+      ]
+    ],
+    "cv_5fold_f1": 0.8648,
+    "oof_optimized_f1": 0.8651,
+    "feature_importances": {
+      "risk_cluster_id": 0.46074,
+      "cluster_flood_prior": 0.39606,
+      "drainage_deficit": 0.02859,
+      "rainfall_mm_h": 0.01435,
+      "water_overflow_margin": 0.0099,
+      "hydro_stress_index": 0.00987,
+      "soil_moisture_pct": 0.00952,
+      "env_vulnerability": 0.00921,
+      "topography_drainage": 0.00786,
+      "water_level_ratio": 0.00732,
+      "rainfall_3h_cum_mm": 0.0072,
+      "pressure_drop_hpa": 0.00607,
+      "wind_speed_kmh": 0.00434,
+      "humidity_pct": 0.00414,
+      "siltation_score": 0.00376,
+      "rain_intensity_ratio": 0.00376,
+      "pressure_hpa": 0.00345,
+      "deforestation_score": 0.00338,
+      "urbanization_score": 0.00299,
+      "monsoon_intensity": 0.00287,
+      "temperature_c": 0.00254,
+      "river_management": 0.00208
+    }
+  },
+  "comment": "XGBoost kết hợp đầy đủ Feature Engineering thủy văn, K-Means Risk Cluster và tối ưu ngưỡng trên Out-of-Fold CV (tau=0.38) đạt kết quả tốt nhất trong toàn bộ các thử nghiệm phân loại: F1=0.863, Recall=0.8698, ROC-AUC=0.9855. Được chọn đóng gói làm mô hình chính (Production Flood Classifier) cho FastAPI."
+}

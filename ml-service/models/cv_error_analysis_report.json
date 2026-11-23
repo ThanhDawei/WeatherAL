@@ -1,0 +1,79 @@
+{
+  "total_tiles": 6,
+  "mean_iou": 0.8557,
+  "mean_dice": 0.9205,
+  "best_tile": "tile_01_hue_urban_overflow",
+  "worst_tile": "tile_06_cantho_high_density",
+  "global_fp_causes": {
+    "shadow_or_dark_asphalt": 9150,
+    "boundary_over_dilation": 1488,
+    "other_false_alarm": 4961
+  },
+  "global_fn_causes": {
+    "canopy_occlusion": 5382,
+    "turbid_muddy_water": 3721,
+    "boundary_under_segmentation": 1646
+  },
+  "per_tile": [
+    {
+      "tile_id": "tile_01_hue_urban_overflow",
+      "region_name": "Sông Hương - TP. Huế",
+      "iou": 0.9721,
+      "dice_f1": 0.9859,
+      "precision": 0.985,
+      "recall": 0.9868,
+      "primary_fp_cause": "Lệch biên & phồng vùng phân đoạn (Boundary Over-Dilation)",
+      "primary_fn_cause": "Nước lũ đục mang phù sa phản xạ giống đất trống (Turbid Water FN)"
+    },
+    {
+      "tile_id": "tile_02_hanoi_red_river_turbid",
+      "region_name": "Sông Hồng - Hà Nội",
+      "iou": 0.8538,
+      "dice_f1": 0.9211,
+      "precision": 0.9834,
+      "recall": 0.8662,
+      "primary_fp_cause": "Lệch biên & phồng vùng phân đoạn (Boundary Over-Dilation)",
+      "primary_fn_cause": "Nước lũ đục mang phù sa phản xạ giống đất trống (Turbid Water FN)"
+    },
+    {
+      "tile_id": "tile_03_mekong_canopy_delta",
+      "region_name": "Đồng bằng Sông Cửu Long",
+      "iou": 0.791,
+      "dice_f1": 0.8833,
+      "precision": 0.9834,
+      "recall": 0.8017,
+      "primary_fp_cause": "Lệch biên & phồng vùng phân đoạn (Boundary Over-Dilation)",
+      "primary_fn_cause": "Tán cây che phủ mặt nước ngập bên dưới (Canopy Occlusion)"
+    },
+    {
+      "tile_id": "tile_04_danang_cloud_coastal",
+      "region_name": "Vịnh Đà Nẵng - Sông Hàn",
+      "iou": 0.8928,
+      "dice_f1": 0.9433,
+      "precision": 0.9027,
+      "recall": 0.9878,
+      "primary_fp_cause": "Bóng đổ tòa nhà / Bóng mây & mặt đường tối (Shadow/Cloud Confusion)",
+      "primary_fn_cause": "Lệch biên thu hẹp vùng ngập (Boundary Under-Segmentation)"
+    },
+    {
+      "tile_id": "tile_05_quangbinh_flash_flood",
+      "region_name": "Sông Nhật Lệ - Quảng Bình",
+      "iou": 0.8838,
+      "dice_f1": 0.9383,
+      "precision": 0.9341,
+      "recall": 0.9426,
+      "primary_fp_cause": "Lệch biên & phồng vùng phân đoạn (Boundary Over-Dilation)",
+      "primary_fn_cause": "Lệch biên thu hẹp vùng ngập (Boundary Under-Segmentation)"
+    },
+    {
+      "tile_id": "tile_06_cantho_high_density",
+      "region_name": "Ninh Kiều - Cần Thơ",
+      "iou": 0.7406,
+      "dice_f1": 0.851,
+      "precision": 0.7472,
+      "recall": 0.9883,
+      "primary_fp_cause": "Bóng đổ tòa nhà / Bóng mây & mặt đường tối (Shadow/Cloud Confusion)",
+      "primary_fn_cause": "Lệch biên thu hẹp vùng ngập (Boundary Under-Segmentation)"
+    }
+  ]
+}

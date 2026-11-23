@@ -1,0 +1,55 @@
+{
+  "raw_rows": 6090,
+  "duplicates_removed": 90,
+  "clean_unique_rows": 6000,
+  "train_rows": 4800,
+  "test_rows": 1200,
+  "train_positive_rate": 0.1596,
+  "test_positive_rate": 0.16,
+  "raw_features_count": 14,
+  "processed_features_count": 22,
+  "processed_features": [
+    "rainfall_mm_h",
+    "rainfall_3h_cum_mm",
+    "water_level_ratio",
+    "soil_moisture_pct",
+    "humidity_pct",
+    "temperature_c",
+    "wind_speed_kmh",
+    "pressure_hpa",
+    "monsoon_intensity",
+    "topography_drainage",
+    "river_management",
+    "deforestation_score",
+    "urbanization_score",
+    "siltation_score",
+    "rain_intensity_ratio",
+    "hydro_stress_index",
+    "water_overflow_margin",
+    "pressure_drop_hpa",
+    "drainage_deficit",
+    "env_vulnerability",
+    "risk_cluster_id",
+    "cluster_flood_prior"
+  ],
+  "kmeans_cluster_flood_priors": {
+    "0": 0.0026,
+    "1": 0.0904,
+    "2": 0.5442,
+    "3": 0.8702
+  },
+  "remaining_missing_train": 0,
+  "remaining_missing_test": 0,
+  "weather_dataset": {
+    "rows": 3000,
+    "train_rows": 2400,
+    "test_rows": 600,
+    "features": [
+      "temp_c",
+      "humidity_pct",
+      "precipitation_mm",
+      "wind_speed_kmh",
+      "pressure_hpa"
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "experiment_id": "Experiment_2",
+  "title": "Logistic Regression + Tiền xử lý chuẩn & StandardScaler",
+  "task_type": "Classification",
+  "code_file": "ml-service/experiments/Experiment_2_LogisticRegression_Scaled/run_experiment.py",
+  "model_file": "ml-service/experiments/Experiment_2_LogisticRegression_Scaled/model_logistic_regression.joblib",
+  "algorithm": "LogisticRegression",
+  "preprocessing": "Common (Sanitizer + MedianImputer + QuantileWinsorizer) + Model-Specific StandardScaler",
+  "hyperparameters": {
+    "C": 0.5,
+    "class_weight": null
+  },
+  "tuning_trials": [
+    {
+      "hyperparameters": {
+        "C": 0.05,
+        "class_weight": null
+      },
+      "cv_f1": 0.822
+    },
+    {
+      "hyperparameters": {
+        "C": 0.5,
+        "class_weight": null
+      },
+      "cv_f1": 0.8275
+    },
+    {
+      "hyperparameters": {
+        "C": 0.1,
+        "class_weight": "balanced"
+      },
+      "cv_f1": 0.7827
+    },
+    {
+      "hyperparameters": {
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "cv_f1": 0.7863
+    },
+    {
+      "hyperparameters": {
+        "C": 5.0,
+        "class_weight": "balanced"
+      },
+      "cv_f1": 0.7867
+    }
+  ],
+  "metrics": {
+    "threshold": 0.5,
+    "accuracy": 0.9442,
+    "precision": 0.8571,
+    "recall": 0.7812,
+    "f1_score": 0.8174,
+    "roc_auc": 0.9802,
+    "pr_auc": 0.917,
+    "confusion_matrix": [
+      [
+        983,
+        25
+      ],
+      [
+        42,
+        150
+      ]
+    ],
+    "cv_5fold_f1": 0.8275
+  },
+  "comment": "Tiền xử lý ngoại lai, chuẩn hóa StandardScaler và class_weight giúp F1 & ROC-AUC tăng vọt so với Baseline 1. Tuy nhiên Logistic Regression vẫn chỉ học siêu phẳng tuyến tính, chưa nắm bắt trọn vẹn các tương tác nhân/ngưỡng phi tuyến (mực nước tràn + bão + địa hình thoát nước). Chuyển sang mô hình phi tuyến & Feature Engineering ở Experiment 3."
+}

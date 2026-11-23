@@ -1,0 +1,180 @@
+{
+  "tile_id": "tile_02_hanoi_red_river_turbid",
+  "region_name": "Sông Hồng - Hà Nội",
+  "scenario_description": "Nước lũ mang phù sa đục ngầu dễ nhầm với đất trống (Turbid Water FN)",
+  "detector_name": "NDWI-Spectral-Detector-v1",
+  "characteristics": {
+    "turbid_water": true,
+    "heavy_shadows": false,
+    "tree_canopy": false,
+    "cloud_artifacts": false,
+    "boundary_drift": false
+  },
+  "buildings": [
+    {
+      "id": "bldg_01",
+      "bbox": [
+        18,
+        16,
+        40,
+        38
+      ],
+      "flood_overlap_gt": 1.0,
+      "gt_damage": "destroyed"
+    },
+    {
+      "id": "bldg_02",
+      "bbox": [
+        64,
+        18,
+        92,
+        42
+      ],
+      "flood_overlap_gt": 0.393,
+      "gt_damage": "major-damage"
+    },
+    {
+      "id": "bldg_03",
+      "bbox": [
+        145,
+        16,
+        178,
+        44
+      ],
+      "flood_overlap_gt": 0.0,
+      "gt_damage": "no-damage"
+    },
+    {
+      "id": "bldg_04",
+      "bbox": [
+        218,
+        18,
+        245,
+        44
+      ],
+      "flood_overlap_gt": 0.0,
+      "gt_damage": "no-damage"
+    },
+    {
+      "id": "bldg_05",
+      "bbox": [
+        16,
+        72,
+        42,
+        98
+      ],
+      "flood_overlap_gt": 1.0,
+      "gt_damage": "destroyed"
+    },
+    {
+      "id": "bldg_06",
+      "bbox": [
+        150,
+        74,
+        182,
+        102
+      ],
+      "flood_overlap_gt": 0.481,
+      "gt_damage": "major-damage"
+    },
+    {
+      "id": "bldg_07",
+      "bbox": [
+        218,
+        68,
+        246,
+        98
+      ],
+      "flood_overlap_gt": 0.0,
+      "gt_damage": "no-damage"
+    },
+    {
+      "id": "bldg_08",
+      "bbox": [
+        18,
+        162,
+        44,
+        194
+      ],
+      "flood_overlap_gt": 0.0,
+      "gt_damage": "no-damage"
+    },
+    {
+      "id": "bldg_09",
+      "bbox": [
+        66,
+        164,
+        102,
+        198
+      ],
+      "flood_overlap_gt": 0.181,
+      "gt_damage": "minor-damage"
+    },
+    {
+      "id": "bldg_10",
+      "bbox": [
+        146,
+        162,
+        176,
+        192
+      ],
+      "flood_overlap_gt": 0.99,
+      "gt_damage": "destroyed"
+    },
+    {
+      "id": "bldg_11",
+      "bbox": [
+        68,
+        228,
+        104,
+        248
+      ],
+      "flood_overlap_gt": 0.0,
+      "gt_damage": "no-damage"
+    },
+    {
+      "id": "bldg_12",
+      "bbox": [
+        148,
+        226,
+        184,
+        249
+      ],
+      "flood_overlap_gt": 0.0,
+      "gt_damage": "no-damage"
+    },
+    {
+      "id": "bldg_13",
+      "bbox": [
+        218,
+        224,
+        248,
+        248
+      ],
+      "flood_overlap_gt": 0.49,
+      "gt_damage": "major-damage"
+    },
+    {
+      "id": "bldg_14",
+      "bbox": [
+        82,
+        108,
+        108,
+        132
+      ],
+      "flood_overlap_gt": 1.0,
+      "gt_damage": "destroyed"
+    },
+    {
+      "id": "bldg_15",
+      "bbox": [
+        176,
+        110,
+        198,
+        136
+      ],
+      "flood_overlap_gt": 1.0,
+      "gt_damage": "destroyed"
+    }
+  ]
+}
