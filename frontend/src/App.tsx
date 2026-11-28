@@ -4,16 +4,19 @@ import {
   Activity,
   AlertOctagon,
   CheckCircle2,
-  Database,
+  ChevronDown,
+  Clock,
   Droplets,
-  Radio,
-  ShieldAlert,
+  MapPin,
+  SlidersHorizontal,
+  Wind,
   X,
 } from 'lucide-react';
 import { api, getStoredAuth, setStoredAuth } from './api/client';
 import { AlertsView } from './components/alerts/AlertsView';
 import { CvErrorAnalysisView } from './components/cv/CvErrorAnalysisView';
 import { HeaderNav, type ActiveTab } from './components/layout/HeaderNav';
+import { SidebarNav } from './components/layout/SidebarNav';
 import { DisasterMap } from './components/map/DisasterMap';
 import { MlEarlyWarningView } from './components/ml/MlEarlyWarningView';
 import { StationTelemetryCharts } from './components/telemetry/StationTelemetryCharts';
@@ -28,8 +31,18 @@ import type {
   StationDto,
 } from './types';
 
+const SCENARIO_LABELS: Record<string, string> = {
+  Normal: 'Bình thường',
+  HeavyRain: 'Mưa lớn',
+  FlashFlood: 'Lũ quét / Bão',
+  Heatwave: 'Nắng nóng',
+  CsvReplay: 'NOAA CSV',
+};
+
 export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [simBarOpen, setSimBarOpen] = useState(false);
   const [session, setSession] = useState<AuthSession | null>(() => getStoredAuth());
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginUsername, setLoginUsername] = useState('operator');
@@ -83,7 +96,6 @@ export function App() {
     loadStationTelemetry(selectedStationId);
   }, [selectedStationId, loadStationTelemetry]);
 
-  // SignalR live stream
   useEffect(() => {
     const conn = new signalR.HubConnectionBuilder()
       .withUrl('/hubs/telemetry')
@@ -94,9 +106,7 @@ export function App() {
     conn.on(
       'TelemetryReceived',
       (payload: { station: StationDto; reading: SensorReadingDto; newAlert?: AlertDto | null }) => {
-        setStations((prev) =>
-          prev.map((s) => (s.id === payload.station.id ? payload.station : s))
-        );
+        setStations((prev) => prev.map((s) => (s.id === payload.station.id ? payload.station : s)));
 
         setSelectedStationId((currentSelected) => {
           if (currentSelected === payload.station.id) {
@@ -129,6 +139,17 @@ export function App() {
     () => stations.find((s) => s.id === selectedStationId) ?? stations[0] ?? null,
     [stations, selectedStationId]
   );
+
+  // Rank stations by severity then ML probability for Figma-style "Priority alerts / stations" panel
+  const rankedStations = useMemo(() => {
+    const weight = (s: StationDto['status']) =>
+      s === 'Critical' ? 3 : s === 'Warning' ? 2 : s === 'Offline' ? 1 : 0;
+    return [...stations].sort((a, b) => {
+      const dw = weight(b.status) - weight(a.status);
+      if (dw !== 0) return dw;
+      return (b.lastMlFloodProbability ?? 0) - (a.lastMlFloodProbability ?? 0);
+    });
+  }, [stations]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -175,217 +196,306 @@ export function App() {
     await loadStationTelemetry(station.id);
   };
 
+  const currentScenarioKey = simConfig?.scenario ?? overview?.currentSimulationScenario ?? 'Normal';
+  const currentScenarioLabel = SCENARIO_LABELS[currentScenarioKey] ?? currentScenarioKey;
+  const alertedStationsCount = (overview?.criticalStations ?? 0) + (overview?.warningStations ?? 0);
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-[#eef1f0] text-[#142622]">
       <HeaderNav
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
         activeAlertsCount={overview?.activeAlertsCount ?? 0}
         session={session}
+        stations={stations}
+        onSelectStation={setSelectedStationId}
+        onSelectTab={setActiveTab}
         onOpenLogin={() => setLoginOpen(true)}
         onLogout={handleLogout}
-        isLiveConnected={isLiveConnected}
+        onToggleSidebar={() => setSidebarOpen((v) => !v)}
       />
 
-      {/* Live Toast Alert Banner */}
-      {toastAlert && (
-        <div className="mx-auto mt-3 max-w-7xl px-4">
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-500/60 bg-rose-950/70 px-4 py-2.5 text-xs text-rose-100 shadow-lg">
-            <div className="flex items-center gap-2">
-              <AlertOctagon className="h-4 w-4 shrink-0 text-rose-400 animate-pulse" />
-              <span>
-                <b>{toastAlert.title}:</b> {toastAlert.message}
-              </span>
-            </div>
-            <button onClick={() => setToastAlert(null)} className="text-rose-300 hover:text-white">
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      )}
+      <div className="flex">
+        <SidebarNav
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          activeAlertsCount={overview?.activeAlertsCount ?? 0}
+          isLiveConnected={isLiveConnected}
+          scenario={currentScenarioLabel}
+          totalReadings24h={overview?.totalReadings24h ?? 0}
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+        />
 
-      <main className="mx-auto max-w-7xl space-y-5 px-4 py-5">
-        {/* Top KPI Bar */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
-              <span>Tổng trạm đo</span>
-              <Radio className="h-3.5 w-3.5 text-cyan-400" />
+        <main className="mx-auto min-w-0 max-w-[1700px] flex-1 p-4 md:p-6 lg:p-8">
+          {/* Live Toast Banner */}
+          {toastAlert && (
+            <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-[#f4573f]/35 bg-[#fef0ed] px-4 py-3 text-xs text-[#9c2a19] shadow-sm">
+              <div className="flex items-center gap-2.5">
+                <AlertOctagon className="h-4 w-4 shrink-0 animate-pulse text-[#f4573f]" />
+                <span>
+                  <b className="font-semibold">{toastAlert.title}:</b> {toastAlert.message}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setToastAlert(null)}
+                className="text-[#c73c26] hover:text-[#142622]"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <div className="mt-1 text-2xl font-bold text-white">{overview?.totalStations ?? stations.length}</div>
-            <div className="text-[11px] text-emerald-400">
-              {overview?.safeStations ?? 0} An toàn • {overview?.warningStations ?? 0} Cảnh báo
-            </div>
-          </div>
+          )}
 
-          <div className="rounded-xl border border-rose-500/30 bg-slate-900/70 p-3.5">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
-              <span>Trạm Vượt ngưỡng</span>
-              <ShieldAlert className="h-3.5 w-3.5 text-rose-400" />
-            </div>
-            <div className="mt-1 text-2xl font-bold text-rose-400">{overview?.criticalStations ?? 0}</div>
-            <div className="text-[11px] text-slate-400">Mức độ Đỏ (Critical)</div>
-          </div>
+          {activeTab === 'overview' && (
+            <>
+              {/* Editorial Page Header matching Figma */}
+              <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div>
+                  <p className="mb-2 flex items-center gap-1.5 text-xs text-[#657771]">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        isLiveConnected ? 'bg-[#5ac890]' : 'bg-[#f59e42]'
+                      }`}
+                    />
+                    {isLiveConnected ? 'Dữ liệu trực tiếp' : 'Đang kết nối'} · Kịch bản: {currentScenarioLabel}
+                  </p>
+                  <h1 className="text-3xl font-medium leading-tight tracking-[-.045em] text-[#142622] md:text-[38px]">
+                    Dự báo thiên tai Việt Nam
+                  </h1>
+                </div>
 
-          <div className="rounded-xl border border-amber-500/30 bg-slate-900/70 p-3.5">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
-              <span>Cảnh báo Active</span>
-              <AlertOctagon className="h-3.5 w-3.5 text-amber-400" />
-            </div>
-            <div className="mt-1 text-2xl font-bold text-amber-300">{overview?.activeAlertsCount ?? 0}</div>
-            <div className="text-[11px] text-slate-400">Chờ xác nhận xử lý</div>
-          </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* Station Quick Dropdown Pill matching Figma */}
+                  <div className="relative flex h-10 items-center rounded-xl border border-[#dce2df] bg-white px-3.5 shadow-sm transition-colors hover:border-[#aebbb6]">
+                    <MapPin className="mr-2 h-4 w-4 text-[#173e36]" />
+                    <select
+                      value={selectedStation?.id ?? ''}
+                      onChange={(e) => setSelectedStationId(e.target.value)}
+                      style={{ appearance: 'none', WebkitAppearance: 'none', MozAppearance: 'none' }}
+                      className="bg-transparent pr-6 text-sm font-medium text-[#142622] outline-none"
+                    >
+                      {stations.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-3 h-3.5 w-3.5 text-[#72817c]" />
+                  </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
-              <span>Bản ghi Telemetry (24h)</span>
-              <Database className="h-3.5 w-3.5 text-blue-400" />
-            </div>
-            <div className="mt-1 text-2xl font-bold text-white">{overview?.totalReadings24h ?? 0}</div>
-            <div className="text-[11px] text-slate-400">Ghi qua Dapper tốc độ cao</div>
-          </div>
+                  {/* Compact Toggle for Worker Scenario Simulator */}
+                  <button
+                    type="button"
+                    onClick={() => setSimBarOpen((v) => !v)}
+                    className={`flex h-10 items-center gap-2 rounded-xl border px-3.5 text-sm font-medium shadow-sm transition-colors ${
+                      simBarOpen
+                        ? 'border-[#173e36] bg-[#173e36] text-white'
+                        : 'border-[#dce2df] bg-white text-[#142622] hover:border-[#aebbb6]'
+                    }`}
+                  >
+                    <SlidersHorizontal className="h-4 w-4" />
+                    <span>Kịch bản</span>
+                  </button>
+                </div>
+              </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
-              <span>Đỉnh Mưa 24h</span>
-              <Droplets className="h-3.5 w-3.5 text-cyan-400" />
-            </div>
-            <div className="mt-1 text-2xl font-bold text-cyan-300">
-              {(overview?.peakRainfallMmPerHour ?? 0).toFixed(1)}
-              <span className="ml-1 text-xs font-normal text-slate-400">mm/h</span>
-            </div>
-            <div className="text-[11px] text-slate-400">Đỉnh nước: {(overview?.peakWaterLevelMeters ?? 0).toFixed(2)}m</div>
-          </div>
+              {simBarOpen && (
+                <SimulationPanel
+                  config={simConfig}
+                  stations={stations}
+                  selectedStation={selectedStation}
+                  session={session}
+                  onUpdateScenario={handleUpdateScenario}
+                  onInjectBurst={handleInjectBurst}
+                  onQuickLoginOperator={quickLoginOperator}
+                />
+              )}
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
-              <span>Kịch bản Worker</span>
-              <Activity className="h-3.5 w-3.5 text-emerald-400" />
-            </div>
-            <div className="mt-1 truncate text-lg font-bold text-white">
-              {simConfig?.scenario ?? overview?.currentSimulationScenario ?? 'Normal'}
-            </div>
-            <div className="text-[11px] text-slate-400">
-              ML Max Risk: {((overview?.highestFloodRiskProbability ?? 0) * 100).toFixed(1)}%
-            </div>
-          </div>
-        </div>
+              {/* 4 Clean KPI Cards matching Figma */}
+              <section className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+                <MetricCard
+                  label="Trạm đang cảnh báo"
+                  value={String(alertedStationsCount)}
+                  change={`${overview?.criticalStations ?? 0} Nguy hiểm · ${overview?.warningStations ?? 0} Cảnh báo`}
+                  color={alertedStationsCount > 0 ? '#f4573f' : '#56ad8b'}
+                />
+                <MetricCard
+                  label="Cảnh báo đang mở"
+                  value={String(overview?.activeAlertsCount ?? 0)}
+                  change="Chờ xác nhận xử lý"
+                  color="#f59e42"
+                />
+                <MetricCard
+                  label="Đỉnh mưa 24h"
+                  value={`${(overview?.peakRainfallMmPerHour ?? 0).toFixed(1)} mm/h`}
+                  change={`ML Max Risk: ${((overview?.highestFloodRiskProbability ?? 0) * 100).toFixed(0)}% · Đỉnh nước ${(overview?.peakWaterLevelMeters ?? 0).toFixed(2)}m`}
+                  color="#3b8fff"
+                />
+                <MetricCard
+                  label="Trạm quan trắc"
+                  value={String(overview?.totalStations ?? stations.length)}
+                  change={`${overview?.safeStations ?? 0} An toàn · ${overview?.totalReadings24h ?? 0} bản ghi 24h`}
+                  color="#56ad8b"
+                />
+              </section>
 
-        {/* Tab Views */}
-        {activeTab === 'overview' && (
-          <div className="space-y-5">
-            <SimulationPanel
-              config={simConfig}
-              stations={stations}
-              selectedStation={selectedStation}
-              session={session}
-              onUpdateScenario={handleUpdateScenario}
-              onInjectBurst={handleInjectBurst}
-              onQuickLoginOperator={quickLoginOperator}
-            />
-
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-              <div className="lg:col-span-2">
+              {/* Main 2-Column Split: Live Map + Priority Stations */}
+              <section className="mb-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_370px]">
                 <DisasterMap
                   stations={stations}
                   selectedStationId={selectedStation?.id ?? null}
                   onSelectStation={setSelectedStationId}
                 />
-              </div>
 
-              {/* Station Live Status Sidebar */}
-              <div className="flex h-[520px] flex-col rounded-xl border border-slate-800 bg-slate-900/75 p-4">
-                <h3 className="mb-3 text-sm font-bold text-white">Trạng thái Mạng lưới Trạm đo</h3>
-                <div className="flex-1 space-y-2 overflow-y-auto pr-1">
-                  {stations.map((st) => {
-                    const selected = st.id === selectedStation?.id;
-                    const badgeClass =
-                      st.status === 'Critical'
-                        ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                        : st.status === 'Warning'
-                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                        : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-                    const tempVal = st.lastTemperatureCelsius ?? 0;
-                    const windVal = st.lastWindSpeedKmh ?? 0;
-                    return (
-                      <button
-                        key={st.id}
-                        onClick={() => setSelectedStationId(st.id)}
-                        className={`w-full rounded-lg border p-3 text-left transition ${
-                          selected
-                            ? 'border-cyan-500/60 bg-cyan-950/30'
-                            : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-white">{st.name}</span>
-                          <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${badgeClass}`}>
-                            {st.status}
-                          </span>
-                        </div>
-                        <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
-                          <span>
-                            Nước: <b className="text-slate-200">{(st.lastWaterLevelMeters ?? 0).toFixed(2)}m</b>
-                          </span>
-                          <span>
-                            Mưa: <b className="text-slate-200">{(st.lastRainfallMmPerHour ?? 0).toFixed(1)}mm/h</b>
-                          </span>
-                          <span>
-                            ML:{' '}
-                            <b className="text-cyan-300">
-                              {((st.lastMlFloodProbability ?? 0) * 100).toFixed(0)}%
-                            </b>
-                          </span>
-                        </div>
-                        <div className="mt-1 flex items-center justify-between border-t border-slate-800/80 pt-1 text-[11px] text-slate-400">
-                          <span>
-                            Nhiệt: <b className="text-amber-300">{tempVal.toFixed(1)}°C</b>
-                          </span>
-                          <span>
-                            Gió: <b className="text-sky-300">{windVal.toFixed(1)} km/h</b>
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
+                {/* Priority Stations Card matching Figma "Priority alerts" */}
+                <div className="flex h-[520px] flex-col rounded-[20px] border border-[#dfe5e2] bg-white p-5 shadow-sm">
+                  <div className="mb-4 flex items-center justify-between">
+                    <div>
+                      <h2 className="text-lg font-medium tracking-[-.02em] text-[#142622]">
+                        Trạm ưu tiên
+                      </h2>
+                      <p className="mt-0.5 text-xs text-[#72817c]">
+                        Xếp hạng theo rủi ro ML &amp; ngưỡng
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('alerts')}
+                      className="text-xs font-medium text-[#2e685a] hover:underline"
+                    >
+                      Xem cảnh báo
+                    </button>
+                  </div>
+
+                  <div className="flex-1 space-y-2.5 overflow-y-auto pr-1">
+                    {rankedStations.map((st) => {
+                      const isSelected = st.id === selectedStation?.id;
+                      const accent =
+                        st.status === 'Critical'
+                          ? '#f4573f'
+                          : st.status === 'Warning'
+                          ? '#f59e42'
+                          : '#56ad8b';
+                      const levelText =
+                        st.status === 'Critical'
+                          ? 'Nguy hiểm'
+                          : st.status === 'Warning'
+                          ? 'Cảnh báo'
+                          : 'An toàn';
+                      const mlPct = ((st.lastMlFloodProbability ?? 0) * 100).toFixed(0);
+                      const isStormy = (st.lastWindSpeedKmh ?? 0) >= 35;
+
+                      return (
+                        <button
+                          key={st.id}
+                          type="button"
+                          onClick={() => setSelectedStationId(st.id)}
+                          className={`w-full rounded-xl border p-3.5 text-left transition-all ${
+                            isSelected
+                              ? 'border-[#9fb5ae] bg-[#f4f7f5] shadow-sm'
+                              : 'border-[#e8ecea] bg-white hover:border-[#c9d3cf]'
+                          }`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <span
+                              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg"
+                              style={{ color: accent, background: `${accent}18` }}
+                            >
+                              {isStormy ? (
+                                <Wind className="h-[17px] w-[17px]" />
+                              ) : (st.lastRainfallMmPerHour ?? 0) >= 15 ? (
+                                <Droplets className="h-[17px] w-[17px]" />
+                              ) : (
+                                <Activity className="h-[17px] w-[17px]" />
+                              )}
+                            </span>
+
+                            <span className="min-w-0 flex-1">
+                              <span className="flex items-center justify-between gap-2">
+                                <strong className="truncate text-sm font-medium text-[#142622]">
+                                  {st.name}
+                                </strong>
+                                <span
+                                  className="shrink-0 text-[10px] font-semibold uppercase tracking-wide"
+                                  style={{ color: accent }}
+                                >
+                                  {levelText}
+                                </span>
+                              </span>
+
+                              <span className="mt-0.5 block text-xs text-[#52645e]">
+                                {st.riverBasin} · {(st.lastTemperatureCelsius ?? 0).toFixed(1)}°C ·{' '}
+                                {(st.lastWindSpeedKmh ?? 0).toFixed(0)} km/h
+                              </span>
+
+                              <span className="mt-1.5 block text-[11px] text-[#8a9793]">
+                                Nước {(st.lastWaterLevelMeters ?? 0).toFixed(2)}m · Mưa{' '}
+                                {(st.lastRainfallMmPerHour ?? 0).toFixed(1)}mm/h · ML {mlPct}%
+                              </span>
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-[#e6ebe8] pt-3.5 text-xs">
+                    <span className="flex items-center gap-1.5 text-[#75847f]">
+                      <Clock className="h-3.5 w-3.5" /> Chu kỳ cảm biến
+                    </span>
+                    <span className="font-medium text-[#142622]">
+                      {simConfig?.intervalSeconds ?? 3} giây / lần
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </div>
+              </section>
 
-            <StationTelemetryCharts station={selectedStation} readings={stationReadings} />
-          </div>
-        )}
+              {/* Bottom Selected Station Telemetry Card */}
+              <StationTelemetryCharts station={selectedStation} readings={stationReadings} />
 
-        {activeTab === 'alerts' && (
-          <AlertsView
-            alerts={alerts}
-            stations={stations}
-            session={session}
-            onRefresh={loadAll}
-            onQuickLoginOperator={quickLoginOperator}
-          />
-        )}
+              <p className="mt-5 text-center text-[11px] text-[#84918d]">
+                Dự báo mang tính xác suất hỗ trợ cảnh báo sớm và cần kết hợp với chỉ đạo của cơ quan phòng chống thiên tai địa phương.
+              </p>
+            </>
+          )}
 
-        {activeTab === 'ml' && <MlEarlyWarningView />}
+          {activeTab === 'alerts' && (
+            <AlertsView
+              alerts={alerts}
+              stations={stations}
+              session={session}
+              onRefresh={loadAll}
+              onQuickLoginOperator={quickLoginOperator}
+            />
+          )}
 
-        {activeTab === 'cv' && (
-          <CvErrorAnalysisView session={session} onQuickLoginOperator={quickLoginOperator} />
-        )}
-      </main>
+          {activeTab === 'ml' && <MlEarlyWarningView />}
 
-      {/* Login Modal */}
+          {activeTab === 'cv' && (
+            <CvErrorAnalysisView session={session} onQuickLoginOperator={quickLoginOperator} />
+          )}
+        </main>
+      </div>
+
+      {/* Clean Light Login Modal */}
       {loginOpen && (
-        <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+        <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-[#091b17]/40 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-[20px] border border-[#dce2df] bg-white p-6 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">Đăng nhập Hệ thống (JWT RBAC)</h3>
-              <button onClick={() => setLoginOpen(false)} className="text-slate-400 hover:text-white">
+              <div>
+                <h3 className="text-base font-semibold text-[#142622]">Đăng nhập Hệ thống</h3>
+                <p className="text-xs text-[#72817c]">Phân quyền JWT RBAC (Admin / Operator / Viewer)</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLoginOpen(false)}
+                className="rounded-lg p-1 text-[#72817c] hover:bg-[#f4f6f5] hover:text-[#142622]"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mb-4 space-y-1.5 rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs">
-              <div className="font-semibold text-cyan-300">Tài khoản Demo (Click để điền nhanh):</div>
+            <div className="mb-4 space-y-1.5 rounded-xl border border-[#e7ebe9] bg-[#f4f7f5] p-3 text-xs">
+              <div className="font-medium text-[#173e36]">Tài khoản Demo (Click để điền nhanh):</div>
               <div className="flex flex-wrap gap-2 pt-1">
                 {[
                   { u: 'admin', p: 'Admin@123', label: 'Admin' },
@@ -399,7 +509,7 @@ export function App() {
                       setLoginUsername(acc.u);
                       setLoginPassword(acc.p);
                     }}
-                    className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-200 hover:border-cyan-500"
+                    className="rounded-lg border border-[#dce2df] bg-white px-2.5 py-1 text-[11px] font-medium text-[#142622] hover:border-[#173e36]"
                   >
                     {acc.label} ({acc.u})
                   </button>
@@ -409,26 +519,26 @@ export function App() {
 
             <form onSubmit={handleLogin} className="space-y-3 text-xs">
               <label className="block space-y-1">
-                <span className="text-slate-400">Tên đăng nhập</span>
+                <span className="font-medium text-[#52645e]">Tên đăng nhập</span>
                 <input
                   value={loginUsername}
                   onChange={(e) => setLoginUsername(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                  className="w-full rounded-xl border border-[#dce2df] bg-[#f4f6f5] px-3.5 py-2.5 text-sm text-[#142622] outline-none focus:border-[#173e36] focus:bg-white"
                 />
               </label>
               <label className="block space-y-1">
-                <span className="text-slate-400">Mật khẩu</span>
+                <span className="font-medium text-[#52645e]">Mật khẩu</span>
                 <input
                   type="password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                  className="w-full rounded-xl border border-[#dce2df] bg-[#f4f6f5] px-3.5 py-2.5 text-sm text-[#142622] outline-none focus:border-[#173e36] focus:bg-white"
                 />
               </label>
-              {loginError && <div className="text-rose-400">{loginError}</div>}
+              {loginError && <div className="text-[#f4573f]">{loginError}</div>}
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-600 py-2.5 text-xs font-bold text-white hover:bg-cyan-500"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#173e36] py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#214b42]"
               >
                 <CheckCircle2 className="h-4 w-4" /> Đăng nhập
               </button>
@@ -436,6 +546,31 @@ export function App() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function MetricCard({
+  label,
+  value,
+  change,
+  color,
+}: {
+  label: string;
+  value: string;
+  change: string;
+  color: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-[#dfe5e2] bg-white p-4 shadow-sm md:p-5">
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-[#6c7b76]">{label}</p>
+        <span className="h-2 w-2 rounded-full" style={{ background: color }} />
+      </div>
+      <p className="mt-3 text-2xl font-medium tracking-[-.04em] text-[#142622] md:text-3xl">
+        {value}
+      </p>
+      <p className="mt-1.5 text-[11px] text-[#82908b]">{change}</p>
     </div>
   );
 }

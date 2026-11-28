@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
-import { Flame, Navigation, Tag, Wind } from 'lucide-react';
+import { Layers, Minus, Plus } from 'lucide-react';
 import type { StationDto } from '../../types';
 
 interface DisasterMapProps {
@@ -19,17 +19,19 @@ interface ProjectedStation {
   status: StationDto['status'];
 }
 
+type HazardFilter = 'ALL' | 'CRITICAL' | 'WARNING';
+type BasemapKey = 'dark' | 'topo' | 'satellite';
+
 const LEFT_LABEL_STATIONS = new Set(['STN-LC-02', 'STN-HU-04', 'STN-DL-07']);
 
 function getTempColorRgb(temp: number): [number, number, number] {
-  // Thermal scale: <=16°C (Blue) -> 22°C (Cyan) -> 26°C (Emerald) -> 30°C (Yellow) -> 34°C (Orange) -> >=39°C (Red)
   const stops: { t: number; rgb: [number, number, number] }[] = [
-    { t: 16, rgb: [37, 99, 235] },
-    { t: 22, rgb: [6, 182, 212] },
-    { t: 26, rgb: [16, 185, 129] },
-    { t: 30, rgb: [234, 179, 8] },
-    { t: 34, rgb: [249, 115, 22] },
-    { t: 39, rgb: [239, 68, 68] },
+    { t: 16, rgb: [59, 143, 255] },
+    { t: 22, rgb: [45, 212, 191] },
+    { t: 26, rgb: [90, 200, 144] },
+    { t: 30, rgb: [246, 201, 69] },
+    { t: 34, rgb: [245, 158, 66] },
+    { t: 39, rgb: [244, 87, 63] },
   ];
   if (temp <= stops[0].t) return stops[0].rgb;
   for (let i = 0; i < stops.length - 1; i++) {
@@ -48,21 +50,20 @@ function getTempColorRgb(temp: number): [number, number, number] {
 }
 
 function getTempBadgeHex(temp: number): string {
-  if (temp >= 35) return '#fb7185';
-  if (temp >= 30) return '#fbbf24';
-  if (temp >= 23) return '#34d399';
-  return '#38bdf8';
+  if (temp >= 35) return '#f4573f';
+  if (temp >= 30) return '#f6c945';
+  if (temp >= 23) return '#5ac890';
+  return '#60a5fa';
 }
 
 function computeWindAngleRad(st: StationDto, allStations: StationDto[]): number {
-  // Base monsoon flow modulated spatially; when storms trigger Warning/Critical, wind converges counter-clockwise inward
   const stormCenter =
     allStations.find((s) => s.status === 'Critical') ??
     allStations.find((s) => s.status === 'Warning');
 
   if (stormCenter && stormCenter.id !== st.id) {
     const dx = stormCenter.longitude - st.longitude;
-    const dy = -(stormCenter.latitude - st.latitude); // screen Y points south
+    const dy = -(stormCenter.latitude - st.latitude);
     const inward = Math.atan2(dy, dx);
     return inward - 0.58;
   }
@@ -71,17 +72,20 @@ function computeWindAngleRad(st: StationDto, allStations: StationDto[]): number 
 }
 
 export function DisasterMap({ stations, selectedStationId, onSelectStation }: DisasterMapProps) {
-  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const thermalCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const windCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const mapRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const basemapsRef = useRef<Record<BasemapKey, L.LayerGroup> | null>(null);
   const projectedRef = useRef<ProjectedStation[]>([]);
   const stationsRef = useRef<StationDto[]>(stations);
   stationsRef.current = stations;
 
+  const [hazardFilter, setHazardFilter] = useState<HazardFilter>('ALL');
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [basemap, setBasemap] = useState<BasemapKey>('dark');
   const [showThermal, setShowThermal] = useState(true);
   const [showWindFlow, setShowWindFlow] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
@@ -89,7 +93,12 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
   const showThermalRef = useRef(showThermal);
   showThermalRef.current = showThermal;
 
-  // Sync Leaflet containerPoint projection, align layer canvases inside weatherOverlayPane, and paint IDW temperature heatmap
+  const visibleStations = useMemo(() => {
+    if (hazardFilter === 'CRITICAL') return stations.filter((s) => s.status === 'Critical');
+    if (hazardFilter === 'WARNING') return stations.filter((s) => s.status === 'Warning' || s.status === 'Critical');
+    return stations;
+  }, [stations, hazardFilter]);
+
   const redrawThermalAndProjection = () => {
     const map = mapRef.current;
     const thermalCanvas = thermalCanvasRef.current;
@@ -116,10 +125,7 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
     });
     projectedRef.current = projected;
 
-    if (windCanvas) {
-      L.DomUtil.setPosition(windCanvas, topLeftLayer);
-    }
-
+    if (windCanvas) L.DomUtil.setPosition(windCanvas, topLeftLayer);
     if (!thermalCanvas) return;
     L.DomUtil.setPosition(thermalCanvas, topLeftLayer);
 
@@ -132,11 +138,8 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
     if (!ctx) return;
     ctx.clearRect(0, 0, width, height);
 
-    if (!showThermalRef.current || projected.length === 0 || width <= 0 || height <= 0) {
-      return;
-    }
+    if (!showThermalRef.current || projected.length === 0 || width <= 0 || height <= 0) return;
 
-    // Coarse grid IDW interpolation (96x64) upscaled smoothly for responsive pan/zoom
     const gw = 96;
     const gh = 64;
     const offscreen = document.createElement('canvas');
@@ -181,7 +184,7 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
         const interpTemp = tempSum / weightSum;
         const [r, g, b] = getTempColorRgb(interpTemp);
         const edgeFade = Math.max(0, 1 - Math.sqrt(minDistSq) / maxInfluencePx);
-        const alpha = Math.round(122 * Math.pow(edgeFade, 0.72));
+        const alpha = Math.round(112 * Math.pow(edgeFade, 0.72));
 
         data[idx] = r;
         data[idx + 1] = g;
@@ -198,54 +201,54 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
     ctx.restore();
   };
 
-  // Initialize Leaflet Map + Custom Weather Overlay Pane once
+  // Initialize Leaflet Map once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    const esriDarkGroup = L.layerGroup([
+    const dark = L.layerGroup([
       L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-        {
-          attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
-          maxZoom: 16,
-        }
+        { attribution: 'Tiles &copy; Esri', maxZoom: 16 }
       ),
       L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
-        {
-          maxZoom: 16,
-        }
+        { maxZoom: 16 }
       ),
     ]);
 
-    const esriTopo = L.layerGroup([
+    const topo = L.layerGroup([
       L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-        {
-          attribution: 'Tiles &copy; Esri &mdash; Esri, USGS, NOAA',
-          maxZoom: 18,
-        }
+        { attribution: 'Tiles &copy; Esri, USGS, NOAA', maxZoom: 18 }
       ),
     ]);
 
-    const esriSatellite = L.layerGroup([
+    const satellite = L.layerGroup([
       L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        {
-          attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
-          maxZoom: 18,
-        }
+        { attribution: 'Tiles &copy; Esri, Maxar', maxZoom: 18 }
       ),
     ]);
 
+    basemapsRef.current = { dark, topo, satellite };
+
     const map = L.map(containerRef.current, {
-      center: [16.2, 106.5],
-      zoom: 6,
-      zoomControl: true,
-      layers: [esriDarkGroup],
+      center: [16.5, 106.5],
+      zoom: 5.5,
+      zoomSnap: 0.5,
+      zoomDelta: 0.5,
+      zoomControl: false,
+      layers: [dark],
     });
 
-    // Dedicated Leaflet pane at zIndex 350 sits ABOVE tile-pane (200) and BELOW marker-pane (600) & popup-pane (700)
+    map.fitBounds(
+      [
+        [9.4, 102.6],
+        [23.2, 110.4],
+      ],
+      { paddingTopLeft: [24, 84], paddingBottomRight: [24, 68] }
+    );
+
     const weatherPane = map.createPane('weatherOverlayPane');
     weatherPane.style.zIndex = '350';
     weatherPane.style.pointerEvents = 'none';
@@ -268,18 +271,6 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
     weatherPane.appendChild(windCanvas);
     windCanvasRef.current = windCanvas;
 
-    L.control
-      .layers(
-        {
-          'Bản đồ Tối (Command)': esriDarkGroup,
-          'Địa hình & Sông ngòi': esriTopo,
-          'Ảnh Vệ tinh': esriSatellite,
-        },
-        undefined,
-        { position: 'topright' }
-      )
-      .addTo(map);
-
     const layer = L.layerGroup().addTo(map);
     mapRef.current = map;
     markersLayerRef.current = layer;
@@ -294,7 +285,6 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
 
     map.on('move zoom zoomend viewreset resize', syncHandler);
     map.on('zoomend', clearWindTrails);
-
     redrawThermalAndProjection();
 
     return () => {
@@ -303,17 +293,32 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
       map.remove();
       mapRef.current = null;
       markersLayerRef.current = null;
+      basemapsRef.current = null;
       thermalCanvasRef.current = null;
       windCanvasRef.current = null;
     };
   }, []);
 
-  // Re-sync thermal layer whenever station telemetry or toggle changes
+  // Switch basemap cleanly from Layers popover
+  useEffect(() => {
+    const map = mapRef.current;
+    const maps = basemapsRef.current;
+    if (!map || !maps) return;
+
+    (Object.keys(maps) as BasemapKey[]).forEach((k) => {
+      if (k === basemap) {
+        if (!map.hasLayer(maps[k])) maps[k].addTo(map);
+      } else if (map.hasLayer(maps[k])) {
+        map.removeLayer(maps[k]);
+      }
+    });
+  }, [basemap]);
+
   useEffect(() => {
     redrawThermalAndProjection();
   }, [stations, showThermal]);
 
-  // Animated Wind Particle Flow Canvas inside weatherOverlayPane
+  // Animated Wind Particle Flow Canvas
   useEffect(() => {
     const canvas = windCanvasRef.current;
     const map = mapRef.current;
@@ -359,7 +364,6 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
           canvas.height = h;
         }
 
-        // Gradually fade previous particle trails for smooth streamline effect
         ctx.globalCompositeOperation = 'destination-out';
         ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
         ctx.fillRect(0, 0, w, h);
@@ -406,11 +410,11 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
             const alpha = minDistSq < 115000 ? 0.85 : 0.34;
             ctx.strokeStyle =
               avgSpeed >= 50
-                ? `rgba(251, 191, 36, ${alpha})`
+                ? `rgba(245, 158, 66, ${alpha})`
                 : avgSpeed >= 26
-                ? `rgba(103, 232, 249, ${alpha})`
-                : `rgba(226, 232, 240, ${alpha * 0.85})`;
-            ctx.lineWidth = avgSpeed >= 45 ? 2.1 : 1.45;
+                ? `rgba(213, 243, 107, ${alpha})`
+                : `rgba(226, 238, 234, ${alpha * 0.8})`;
+            ctx.lineWidth = avgSpeed >= 45 ? 2.1 : 1.4;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(nx, ny);
@@ -430,29 +434,29 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
     return () => cancelAnimationFrame(animId);
   }, [showWindFlow]);
 
-  // Render Station Markers + Collision-Free Live °C and Wind Direction/Speed Badges
+  // Render Station Markers
   useEffect(() => {
     const layer = markersLayerRef.current;
     if (!layer) return;
 
     layer.clearLayers();
 
-    stations.forEach((st) => {
+    visibleStations.forEach((st) => {
       const isSelected = st.id === selectedStationId;
       const color =
         st.status === 'Critical'
-          ? '#ef4444'
+          ? '#f4573f'
           : st.status === 'Warning'
-          ? '#f59e0b'
+          ? '#f59e42'
           : st.status === 'Offline'
-          ? '#64748b'
-          : '#10b981';
+          ? '#8a9793'
+          : '#5ac890';
 
       const statusLabel =
         st.status === 'Critical'
-          ? 'Vượt ngưỡng (Nguy hiểm)'
+          ? 'Nguy hiểm'
           : st.status === 'Warning'
-          ? 'Cảnh báo sớm'
+          ? 'Cảnh báo'
           : st.status === 'Offline'
           ? 'Mất kết nối'
           : 'An toàn';
@@ -466,7 +470,7 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
       const dotSize = isSelected ? 20 : 15;
       const dotHalf = dotSize / 2;
       const pulseClass = st.status === 'Critical' ? 'marker-critical-pulse' : '';
-      const ringBorder = isSelected ? '3px solid #38bdf8' : '2px solid #ffffff';
+      const ringBorder = isSelected ? '3px solid #d5f36b' : '2.5px solid #173e36';
       const placeLeft = LEFT_LABEL_STATIONS.has(st.stationCode);
       const pillPosStyle = placeLeft
         ? `right:${dotHalf + 6}px;top:0;transform:translateY(-50%);`
@@ -479,24 +483,24 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
             display:flex;
             align-items:center;
             gap:5px;
-            padding:2px 7px;
+            padding:2.5px 8px;
             border-radius:9999px;
-            background:rgba(2, 6, 23, 0.9);
-            border:1px solid ${isSelected ? '#38bdf8' : 'rgba(51,65,85,0.95)'};
-            box-shadow:0 2px 8px rgba(0,0,0,0.5);
+            background:rgba(21, 60, 53, 0.92);
+            border:1px solid ${isSelected ? '#d5f36b' : 'rgba(90, 134, 123, 0.7)'};
+            box-shadow:0 3px 10px rgba(0,0,0,0.35);
             white-space:nowrap;
             font-size:10.5px;
-            font-weight:700;
-            color:#f8fafc;
+            font-weight:600;
+            color:#f4f7f5;
             pointer-events:auto;
           ">
             <span style="color:${tempColor}">${tempVal.toFixed(1)}°C</span>
-            <span style="color:#475569">•</span>
-            <span style="display:inline-flex;align-items:center;gap:2px;color:#7dd3fc;">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" style="transform:rotate(${windDeg}deg);">
+            <span style="color:#6d8c84">·</span>
+            <span style="display:inline-flex;align-items:center;gap:2px;color:#d5f36b;">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" style="transform:rotate(${windDeg}deg);">
                 <path d="M12 2L19 21L12 17L5 21L12 2Z"/>
               </svg>
-              ${windVal.toFixed(0)}<span style="font-weight:500;font-size:9px;opacity:0.8">km/h</span>
+              ${windVal.toFixed(0)}<span style="font-weight:400;font-size:9px;opacity:0.85">km/h</span>
             </span>
           </div>`
         : '';
@@ -525,19 +529,19 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
 
       const probPct = ((st.lastMlFloodProbability ?? 0) * 100).toFixed(1);
       const popupHtml = `
-        <div style="min-width:235px;font-size:12px;line-height:1.5;">
-          <div style="font-weight:700;font-size:13px;color:#fff;margin-bottom:2px;">${st.name}</div>
-          <div style="color:#94a3b8;margin-bottom:6px;">${st.stationCode} • ${st.riverBasin}</div>
-          <div style="display:inline-block;padding:2px 8px;border-radius:999px;background:${color}30;color:${color};font-weight:600;margin-bottom:8px;">
+        <div style="min-width:225px;font-size:12px;line-height:1.5;color:#142622;">
+          <div style="font-weight:600;font-size:13px;color:#142622;margin-bottom:2px;">${st.name}</div>
+          <div style="color:#72817c;font-size:11px;margin-bottom:6px;">${st.stationCode} · ${st.riverBasin}</div>
+          <div style="display:inline-block;padding:2px 8px;border-radius:999px;background:${color}22;color:${color};font-weight:600;font-size:11px;margin-bottom:8px;">
             ${statusLabel}
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;border-top:1px solid #1e293b;padding-top:6px;">
-            <div>Nhiệt độ: <b style="color:${tempColor}">${tempVal.toFixed(1)}°C</b></div>
-            <div>Tốc độ gió: <b style="color:#7dd3fc">${windVal.toFixed(1)} km/h</b></div>
-            <div>Mực nước: <b style="color:#38bdf8">${(st.lastWaterLevelMeters ?? 0).toFixed(2)}m</b></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;border-top:1px solid #e8ecea;padding-top:6px;font-size:11.5px;">
+            <div>Nhiệt độ: <b>${tempVal.toFixed(1)}°C</b></div>
+            <div>Tốc độ gió: <b>${windVal.toFixed(1)} km/h</b></div>
+            <div>Mực nước: <b style="color:#173e36">${(st.lastWaterLevelMeters ?? 0).toFixed(2)}m</b></div>
             <div>Ngưỡng Đỏ: <b>${st.dangerWaterLevelMeters.toFixed(1)}m</b></div>
-            <div>Lượng mưa: <b style="color:#60a5fa">${rainVal.toFixed(1)} mm/h</b></div>
-            <div>ML Risk: <b style="color:${Number(probPct) >= 55 ? '#f87171' : '#34d399'}">${probPct}%</b></div>
+            <div>Lượng mưa: <b style="color:#3b8fff">${rainVal.toFixed(1)} mm/h</b></div>
+            <div>ML Risk: <b style="color:${Number(probPct) >= 55 ? '#f4573f' : '#2e685a'}">${probPct}%</b></div>
           </div>
         </div>
       `;
@@ -546,86 +550,161 @@ export function DisasterMap({ stations, selectedStationId, onSelectStation }: Di
       marker.on('click', () => onSelectStation(st.id));
       marker.addTo(layer);
     });
-  }, [stations, selectedStationId, onSelectStation, showLabels]);
+  }, [visibleStations, stations, selectedStationId, onSelectStation, showLabels]);
 
   return (
-    <div
-      ref={wrapperRef}
-      className="relative z-0 h-[520px] w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-900"
-    >
+    <div className="relative z-0 h-[520px] w-full overflow-hidden rounded-[20px] bg-[#153c35] shadow-sm">
       <div ref={containerRef} className="h-full w-full" />
 
-      {/* Interactive Weather Layer Switcher */}
-      <div className="absolute left-14 top-2.5 z-[1005] flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-700/90 bg-slate-950/90 p-1.5 text-[11px] backdrop-blur">
-        <button
-          type="button"
-          onClick={() => setShowThermal((v) => !v)}
-          className={`flex items-center gap-1 rounded px-2.5 py-1 font-semibold transition ${
-            showThermal
-              ? 'bg-orange-500/20 text-orange-300 border border-orange-500/40'
-              : 'text-slate-400 hover:text-white border border-transparent'
-          }`}
-        >
-          <Flame className="h-3.5 w-3.5" /> Bản đồ Nhiệt độ
-        </button>
+      {/* Top Overlay Header matching Figma Map Card */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1005] flex flex-wrap items-start justify-between gap-3 bg-gradient-to-b from-[#153c35]/95 via-[#153c35]/65 to-transparent p-5">
+        <div className="pointer-events-auto">
+          <p className="text-lg font-medium tracking-[-.02em] text-white">Bản đồ rủi ro Việt Nam</p>
+          <p className="mt-0.5 text-xs text-[#a3b8b2]">
+            {stations.length} trạm trọng điểm · Lớp nhiệt độ IDW &amp; luồng gió động
+          </p>
+        </div>
 
-        <button
-          type="button"
-          onClick={() => setShowWindFlow((v) => !v)}
-          className={`flex items-center gap-1 rounded px-2.5 py-1 font-semibold transition ${
-            showWindFlow
-              ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-              : 'text-slate-400 hover:text-white border border-transparent'
-          }`}
-        >
-          <Wind className="h-3.5 w-3.5" /> Luồng Gió động
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowLabels((v) => !v)}
-          className={`flex items-center gap-1 rounded px-2.5 py-1 font-semibold transition ${
-            showLabels
-              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-              : 'text-slate-400 hover:text-white border border-transparent'
-          }`}
-        >
-          <Tag className="h-3.5 w-3.5" /> Nhãn °C & Gió
-        </button>
+        <div className="pointer-events-auto flex gap-1.5">
+          {(
+            [
+              { id: 'ALL', label: 'Tất cả' },
+              { id: 'CRITICAL', label: 'Nguy hiểm' },
+              { id: 'WARNING', label: 'Cảnh báo' },
+            ] as const
+          ).map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setHazardFilter(f.id)}
+              className={`rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                hazardFilter === f.id
+                  ? 'border-white bg-white text-[#173e36]'
+                  : 'border-[#396056] bg-[#224c43]/85 text-[#b8c9c4] hover:text-white'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Bottom Legend: Status + Thermal Gradient + Wind Indicator */}
-      <div className="pointer-events-none absolute bottom-3 left-3 z-[1005] flex flex-wrap items-center gap-3 rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-2 text-[11px] backdrop-blur">
-        <div className="flex items-center gap-2.5">
-          <span className="flex items-center gap-1 text-emerald-400">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> An toàn
-          </span>
-          <span className="flex items-center gap-1 text-amber-400">
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-500" /> Cảnh báo
-          </span>
-          <span className="flex items-center gap-1 text-rose-400">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-500" /> Nguy hiểm
-          </span>
-        </div>
-
-        <span className="hidden h-3.5 w-px bg-slate-700 sm:inline-block" />
-
-        <div className="flex items-center gap-1.5 text-slate-300">
-          <span>Nhiệt độ:</span>
-          <span className="text-blue-400">18°</span>
+      {/* Bottom-Left Compact Legend matching Figma */}
+      <div className="pointer-events-none absolute bottom-4 left-4 z-[1005] flex flex-wrap items-center gap-3.5 rounded-xl border border-[#3a6058] bg-[#224c43]/95 px-3.5 py-2.5 text-[10.5px] text-[#b7c8c3] backdrop-blur-sm">
+        <span className="flex items-center gap-1.5">
+          <i className="h-2 w-2 rounded-full bg-[#f4573f]" /> Nguy hiểm
+        </span>
+        <span className="flex items-center gap-1.5">
+          <i className="h-2 w-2 rounded-full bg-[#f59e42]" /> Cảnh báo
+        </span>
+        <span className="flex items-center gap-1.5">
+          <i className="h-2 w-2 rounded-full bg-[#5ac890]" /> An toàn
+        </span>
+        <span className="hidden h-3 w-px bg-[#3a6058] sm:inline-block" />
+        <div className="flex items-center gap-1.5">
+          <span>18°</span>
           <div
-            className="h-2 w-20 rounded-full"
+            className="h-1.5 w-16 rounded-full"
             style={{
-              background: 'linear-gradient(90deg, #2563eb, #06b6d4, #10b981, #eab308, #f97316, #ef4444)',
+              background: 'linear-gradient(90deg, #3b8fff, #5ac890, #f6c945, #f59e42, #f4573f)',
             }}
           />
-          <span className="text-rose-400">39°C+</span>
+          <span>39°C+</span>
+        </div>
+      </div>
+
+      {/* Bottom-Right Zoom + Figma Layers Popover */}
+      <div className="absolute bottom-4 right-4 z-[1005] flex items-center gap-2">
+        <div className="flex overflow-hidden rounded-lg bg-white text-[#173e36] shadow-lg">
+          <button
+            type="button"
+            onClick={() => mapRef.current?.zoomIn()}
+            aria-label="Phóng to"
+            className="grid h-9 w-8 place-items-center border-r border-[#e7ebe9] hover:bg-[#f4f7f5]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => mapRef.current?.zoomOut()}
+            aria-label="Thu nhỏ"
+            className="grid h-9 w-8 place-items-center hover:bg-[#f4f7f5]"
+          >
+            <Minus className="h-3.5 w-3.5" />
+          </button>
         </div>
 
-        <span className="hidden h-3.5 w-px bg-slate-700 sm:inline-block" />
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setLayersOpen((v) => !v)}
+            className="flex h-9 items-center gap-2 rounded-lg bg-white px-3.5 text-xs font-medium text-[#173e36] shadow-lg transition-colors hover:bg-[#f4f7f5]"
+          >
+            <Layers className="h-4 w-4" /> Lớp bản đồ
+          </button>
 
-        <div className="flex items-center gap-1 text-cyan-300">
-          <Navigation className="h-3 w-3" /> Hướng & Tốc độ gió (km/h)
+          {layersOpen && (
+            <div className="absolute bottom-11 right-0 w-52 space-y-2.5 rounded-2xl border border-[#dce2df] bg-white p-3.5 text-xs text-[#142622] shadow-xl">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#72817c]">
+                Hiển thị khí tượng
+              </div>
+              <label className="flex cursor-pointer items-center justify-between">
+                <span>Bản đồ Nhiệt độ</span>
+                <input
+                  type="checkbox"
+                  checked={showThermal}
+                  onChange={(e) => setShowThermal(e.target.checked)}
+                  className="accent-[#173e36]"
+                />
+              </label>
+              <label className="flex cursor-pointer items-center justify-between">
+                <span>Luồng Gió động</span>
+                <input
+                  type="checkbox"
+                  checked={showWindFlow}
+                  onChange={(e) => setShowWindFlow(e.target.checked)}
+                  className="accent-[#173e36]"
+                />
+              </label>
+              <label className="flex cursor-pointer items-center justify-between">
+                <span>Nhãn °C &amp; Gió</span>
+                <input
+                  type="checkbox"
+                  checked={showLabels}
+                  onChange={(e) => setShowLabels(e.target.checked)}
+                  className="accent-[#173e36]"
+                />
+              </label>
+
+              <div className="border-t border-[#e8ecea] pt-2.5">
+                <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#72817c]">
+                  Nền bản đồ
+                </div>
+                <div className="grid grid-cols-3 gap-1">
+                  {(
+                    [
+                      { id: 'dark', label: 'Tối' },
+                      { id: 'topo', label: 'Địa hình' },
+                      { id: 'satellite', label: 'Vệ tinh' },
+                    ] as const
+                  ).map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => setBasemap(b.id)}
+                      className={`rounded-lg py-1 text-[11px] font-medium transition-colors ${
+                        basemap === b.id
+                          ? 'bg-[#173e36] text-white'
+                          : 'bg-[#f4f6f5] text-[#52645e] hover:bg-[#e7ecea]'
+                      }`}
+                    >
+                      {b.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
